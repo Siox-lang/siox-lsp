@@ -122,3 +122,41 @@ completed (140 nodes/313 edges); no compiler, corpus or editor changes.
 Completion estimate:comment-aware completion task100%; the broader LSP roadmap
 still needs compiler refresh, semantic queries, overlays and background analysis.
 Commit only these owned adapter/tests/docs changes; no push without a request.
+
+## 2026-10-13 — Codex — server-only release compatibility gate
+
+The user defines finalization as a server-only first release, not every future
+editor feature. Refresh the compiler Git lock to published main3274566 and
+adapt the adapter to its checked type API (array bounds and tuples), then
+verify current syntax through framed sessions, all advertised capabilities
+and both opt-in corpus/project gates. Preserve compiler-owned regressions as
+diagnostics, not adapter suppressions. Do not change compiler/stdlib/corpus.
+MCP is a separate repository/follow-up sharing the compiler API, not an LSP
+transport or package/build/test orchestration feature. No push requested.
+
+Updated Cargo.lock to3274566. Array hover now preserves nonzero lower bounds
+and tuple hover includes singleton commas; no compiler changes were required.
+Job502402 is terminal exited/success/0, peak172617728 bytes:17 regular tests,
+strict all-target Clippy/fmt, both opt-in tests, all246 diagnostic/outlines/close
+comparisons and all8 deeper project sessions pass. Current compiler eliminates
+the previous16-file compatibility gap except for nested_custom_operators_test,
+whose E-P003 is reproduced independently and preserved in LSP diagnostics.
+New stdio regressions verify tuple/range hover and2000-level malformed-source
+recovery with exactly1 nesting diagnostic, repair and subsequent completion.
+Dependency tree has neither inkwell nor llvm-sys. README records matching-library
+startup, current validation and separate MCP/project-tool boundaries. TODO now
+contains post-release extensions and the actual remaining compiler finding.
+
+First-release completion audit: framing/lifecycle are covered by protocol units
+and lifecycle_and_malformed_requests_recover; sync/save/version/Unicode and
+diagnostic isolation by unsaved/related/closing/warning stdio tests; all advertised
+navigation/hover/references/outlines/completion by navigation/hardware/flat/type
+tests and8 project sessions; safe original-source formatting by its dedicated
+test. CLI/library-root startup is covered by cli_arguments, with exact compiler
+checkout3274566 verified. Final509952 exited/success/0, peak59248640:locked build,
+Clippy/fmt and Graphify refresh pass (143 nodes/328 edges). Binary SHA256:
+7eb7e71354c5edfd61cf9f0507484dee8e1be1140927f6dbae60e6a01c2b8381.
+Completion estimate:server-only first release100% of advertised scope, backed
+by17 regular tests,2 opt-in tests and reproducible matching-library instructions.
+This is not completion of the post-release TODO or a compiler correctness claim.
+No editor/MCP/package-manager implementation or GitHub push was performed.

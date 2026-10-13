@@ -665,6 +665,75 @@ fn compiler_navigation_hover_references_symbols_and_completion() {
 }
 
 #[test]
+fn current_compiler_tuple_and_indexed_range_hover() {
+    let mut client = Client::new();
+    client.initialize();
+    let uri = uri("siox-lsp-type-formats.siox");
+    let source = "module editor;\nuse std::bits::unsigned;\nfn pair(value: (integer, integer)) -> (integer, integer) { return value; }\nfn one(value: (integer,)) -> (integer,) { return value; }\nfn ranged(value: unsigned[-2..-4]) -> unsigned[-2..-4] { return value; }\n";
+    let diagnostics = client.open(&uri, source);
+    assert!(errors(&diagnostics).is_empty(), "{diagnostics}");
+    let mut cursor = 0;
+    for expected in [
+        "(integer, integer)",
+        "(integer,)",
+        "std::bits::unsigned[-2..-4]",
+    ] {
+        let byte = cursor + source[cursor..].find("return value").unwrap() + 7;
+        let hover = client.request("textDocument/hover", position_params(&uri, source, byte));
+        assert!(
+            hover["result"]["contents"]["value"]
+                .as_str()
+                .unwrap()
+                .contains(&format!("type: {expected}")),
+            "{expected}: {hover}"
+        );
+        cursor = byte + "value".len();
+    }
+    client.finish();
+}
+
+#[test]
+fn excessive_source_nesting_reports_diagnostics_and_recovers() {
+    let mut client = Client::new();
+    client.initialize();
+    let uri = uri("siox-lsp-deep-nesting.siox");
+    let source = format!(
+        "module editor; entity E {{ a: Bit in, y: Bit out }} impl E {{ y = {}a{}; }}",
+        "(".repeat(2000),
+        ")".repeat(2000)
+    );
+    let diagnostics = client.open(&uri, &source);
+    assert!(
+        errors(&diagnostics).iter().any(|diagnostic| {
+            diagnostic["message"]
+                .as_str()
+                .unwrap()
+                .contains("nests more than")
+        }),
+        "{diagnostics}"
+    );
+    assert_eq!(
+        errors(&diagnostics).len(),
+        1,
+        "no diagnostic cascade: {diagnostics}"
+    );
+    client.notify(
+        "textDocument/didChange",
+        json!({"textDocument":{"uri":uri,"version":2},"contentChanges":[{"text":"module editor;"}]}),
+    );
+    assert!(errors(&client.diagnostics_version(&uri, 2)).is_empty());
+    assert!(client.request(
+        "textDocument/completion",
+        position_params(&uri, "module editor;", 0)
+    )["result"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|item| item["label"] == "process"));
+    client.finish();
+}
+
+#[test]
 fn completion_context_ignores_comments_but_preserves_access_boundaries() {
     let mut client = Client::new();
     client.initialize();

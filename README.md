@@ -28,13 +28,26 @@ Cargo does not install those language-source libraries beside the binary.
 Analysis can read compile-time fixture files through the compiler. Use it on
 trusted source; the server is not a sandbox.
 
+To obtain matching libraries in a new sibling checkout, use the same revision
+as the server (this is also what CI does):
+
+```bash
+rev=$(sed -n 's@source = "git+https://github.com/Siox-lang/sioxc.git#\(.*\)"@\1@p' Cargo.lock)
+test -n "$rev"
+git init ../siox-lsp-compiler
+git -C ../siox-lsp-compiler fetch --depth=1 https://github.com/Siox-lang/sioxc.git "$rev"
+git -C ../siox-lsp-compiler checkout --detach FETCH_HEAD
+target/debug/siox-lsp --stdio --std ../siox-lsp-compiler/std
+```
+
 ## First-version features
 
 - Diagnostics on open, change and save, with compiler codes, notes, help and
   related locations; stale diagnostics clear on repair/close.
 - Full and incremental unsaved edits, ordered versions and UTF-16 positions,
   including non-BMP text and percent-encoded file paths.
-- Hover with resolved identity and checked expression type.
+- Hover with resolved identity and checked expression type, including tuples
+  and nonzero indexed bounds.
 - Go to definition, including std; go to type definition for named values.
 - References/highlights within the selected compilation's loaded source set;
   compiler declaration IDs distinguish shadowed names.
@@ -65,6 +78,8 @@ The future Cargo-like project tool can supply settings when launching/configurin
 the server. Package discovery, dependency resolution, builds and test orchestration
 belong to that tool, not the core LSP. For now `--std` is the existing startup
 setting; no project manifest or build runner is implemented here.
+An MCP adapter is likewise a separate repository using the compiler API, not
+another transport or endpoint inside this server.
 
 ## Verification
 
@@ -101,18 +116,15 @@ and protocol behavior, not native simulation or editor integration. On the
 shared development host, launch the command through the compiler checkout's
 `scripts/guarded-run.sh` resource guard.
 
-The 2026-10-06 run checked all 225 corpus files and the eight deeper design
-sessions. Diagnostic parity passed, but metadata analysis reported E-P017 for
-`generic_standalone_test.siox`; this is an upstream analysis-path limitation,
-not a clean-analysis pass for that file. The project run also exposed missing
-keyword completion immediately after UART's leading comment ending in `.`.
-Completion now uses compiler token kinds to ignore comment punctuation; the
-project tests assert that boundary rather than merely logging it. The compiler
-analysis-path finding remains tracked in [TODO.md](TODO.md).
+The server-only first-release gate (2026-10-13) uses compiler `3274566` and
+matching libraries: 17 regular tests, both opt-in tests (all 246 corpus files
+and eight deeper project sessions), strict Clippy and formatting checks pass.
+The tests also verify recovery from 2,000 nested source parentheses without a
+server crash or diagnostic cascade. The dependency tree has no LLVM backend.
 
-The 2026-10-13 completion fix passes 15 regular tests, all eight deeper project
-sessions, strict Clippy and formatting checks. All 246 current corpus files
-match the pinned compiler's diagnostics, outlines and close behavior. Its older
-compiler revision reports metadata errors for 16 files; diagnostic parity is
-not a claim that those designs analyze successfully. Updating the compiler and
-matching libraries is tracked separately.
+All 246 corpus files match the compiler's diagnostics, outlines and close
+behavior; 245 analyze without errors. `nested_custom_operators_test.siox`
+reports an upstream constrained-operator output error (E-P003), preserved by
+the server and tracked in [TODO.md](TODO.md). Diagnostic parity does not hide
+compiler errors or claim successful native simulation. Historical validation
+and resolved compatibility findings are recorded in [chat.md](chat.md).

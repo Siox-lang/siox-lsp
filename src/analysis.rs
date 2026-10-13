@@ -128,10 +128,30 @@ impl Analysis {
                 .as_ref()
                 .and_then(|r| r.qualified_name(*id))
                 .unwrap_or_default(),
-            Ty::Array { elem, len, family } => format!(
-                "{}[{len}]",
-                family.clone().unwrap_or_else(|| self.type_name(elem))
-            ),
+            Ty::Array {
+                elem,
+                len,
+                family,
+                low,
+            } => {
+                let name = family.clone().unwrap_or_else(|| self.type_name(elem));
+                if *low == 0 || *len == 0 {
+                    format!("{name}[{len}]")
+                } else {
+                    format!("{name}[{}..{low}]", i128::from(*low) + i128::from(*len) - 1)
+                }
+            }
+            Ty::Tuple(elements) => {
+                let names = elements
+                    .iter()
+                    .map(|ty| self.type_name(ty))
+                    .collect::<Vec<_>>();
+                format!(
+                    "({}{})",
+                    names.join(", "),
+                    if names.len() == 1 { "," } else { "" }
+                )
+            }
             Ty::Void => "void".into(),
             Ty::Error => "<unknown>".into(),
         }
