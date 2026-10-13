@@ -390,16 +390,14 @@ fn real_projects_features_and_unsaved_edits() {
             "textDocument/completion",
             position_params(&uri, &source, module_start),
         );
-        if !boundary["result"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|s| s["label"] == "process")
-        {
-            eprintln!(
-                "completion limitation: {file}: no keywords at module start after leading comments"
-            );
-        }
+        assert!(
+            boundary["result"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|s| s["label"] == "process"),
+            "{file}: keywords at module start after leading comments"
+        );
         let after_module = module_start + source[module_start..].find('\n').unwrap() + 1;
         assert!(
             client.request(
@@ -663,6 +661,54 @@ fn compiler_navigation_hover_references_symbols_and_completion() {
         .unwrap()
         .iter()
         .any(|s| s["label"] == "Packet"));
+    client.finish();
+}
+
+#[test]
+fn completion_context_ignores_comments_but_preserves_access_boundaries() {
+    let mut client = Client::new();
+    client.initialize();
+    let uri = uri("siox-lsp-comment-completion.siox");
+    let cases = [
+        ("// UART interface.\n|module editor;", true),
+        ("// namespace::\r\n|module editor;", true),
+        ("/* outer . /* inner :: */ end */\n|module editor;", true),
+        ("module editor; // trailing .\npr|", true),
+        ("module editor; /* λ😀 :: */ pr|", true),
+        ("module editor; value. /* comment */ |", false),
+        ("module editor; value /* comment */ .pr|", false),
+        ("module editor; std:: /* comment */ pr|", false),
+        ("module editor; // pr| comment\n", false),
+        ("module editor; /* pr| comment */", false),
+        ("module editor; const A: string = \"pr|\";", false),
+        ("module editor; const A: character = 'p|';", false),
+    ];
+    for (index, (marked, suggests_keywords)) in cases.into_iter().enumerate() {
+        let byte = marked.find('|').unwrap();
+        let source = marked.replacen('|', "", 1);
+        if index == 0 {
+            client.open(&uri, &source);
+        } else {
+            client.notify(
+                "textDocument/didChange",
+                json!({"textDocument":{"uri":uri,"version":index + 1},"contentChanges":[{"text":source}]}),
+            );
+            client.diagnostics_version(&uri, (index + 1) as i32);
+        }
+        let completion = client.request(
+            "textDocument/completion",
+            position_params(&uri, &source, byte),
+        );
+        let items = completion["result"].as_array().unwrap();
+        if suggests_keywords {
+            assert!(
+                items.iter().any(|item| item["label"] == "process"),
+                "{marked}: {completion}"
+            );
+        } else {
+            assert!(items.is_empty(), "{marked}: {completion}");
+        }
+    }
     client.finish();
 }
 

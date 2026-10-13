@@ -98,3 +98,27 @@ are analysis/protocol checks, not new native simulation or editor testing.
 Production binary SHA256 is unchanged:
 fbe9f36cede97fb8549b8bb4f4564c94229bf76902a3886348c2b5c88e3d68fc.
 No compiler/server production edits or new dependencies; no push requested.
+
+## 2026-10-13 — Codex — comment-aware completion context
+
+Own the completion context in src/analysis.rs and framed stdio regressions.
+Use compiler tokens rather than raw text to distinguish member/module access
+from punctuation in comments; retain no-completion behavior inside comments
+and literals and for unsupported member/module scopes. Turn the existing UART
+project observation into an assertion, then update TODO/README. The future
+Cargo-like project tool may supply LSP settings but build/package/test
+orchestration stays outside this server. No compiler pipeline, dependency,
+editor client or project-tool implementation changes; no push requested.
+
+Verification: baseline474065 reproduced missing UART-boundary suggestions.
+After the fix,477188 exited/success/0, peak414531584 bytes:15 regular tests,
+strict all-target Clippy/fmt and all8 existing project sessions passed. The12
+completion contexts cover comments, CRLF/Unicode, literals and actual access
+boundaries. Job479605 exited/success/0, peak254025728:all246 corpus files match
+compiler diagnostics/outlines/close;16 have metadata errors with the unchanged
+53173bc compiler lock, not adapter mismatches. Track dependency/API refresh
+separately rather than suppressing diagnostics. Graphify AST-only refresh
+completed (140 nodes/313 edges); no compiler, corpus or editor changes.
+Completion estimate:comment-aware completion task100%; the broader LSP roadmap
+still needs compiler refresh, semantic queries, overlays and background analysis.
+Commit only these owned adapter/tests/docs changes; no push without a request.

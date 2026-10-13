@@ -387,9 +387,18 @@ impl Analysis {
             .find(|(_, c)| !(c.is_alphanumeric() || *c == '_'))
             .map_or(0, |(i, c)| i + c.len_utf8());
         let stem = &prefix[start..];
-        let before = prefix[..start].trim_end();
         // No guessed member/module scope: a later compiler query can supply it.
-        if before.ends_with('.') || before.ends_with("::") {
+        if self
+            .compilation
+            .entry_tokens
+            .iter()
+            .rev()
+            .find(|token| {
+                token.span.end as usize <= start
+                    && !matches!(token.kind, TokenKind::Comment | TokenKind::Eof)
+            })
+            .is_some_and(|token| matches!(token.kind, TokenKind::Dot | TokenKind::ColonColon))
+        {
             return json!([]);
         }
         let mut items = BTreeMap::new();

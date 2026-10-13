@@ -40,7 +40,9 @@ trusted source; the server is not a sandbox.
   compiler declaration IDs distinguish shadowed names.
 - Document outline (structs, views, enums, entity ports, impl members/processes,
   functions, traits, constants and aliases). Flat-symbol fallback for older clients.
-- Basic top-level/import/keyword completion.
+- Basic top-level/import/keyword completion; punctuation in comments does not
+  change the completion context. Unsupported member/module scopes return no
+  guessed suggestions, including when comments separate access tokens.
 - Canonical whole-document formatting via the compiler. Comments or source
   errors yield no edit; formatting retains original macros/imports, not expansion
   output. Printer style is fixed, so editor indentation options are not applied.
@@ -58,6 +60,11 @@ navigated. UTF-16 columns past the line end clamp to that end, while invalid
 lines and edits splitting surrogate pairs are rejected. See [TODO.md](TODO.md).
 The transport rejects headers over 8 KiB and messages over 64 MiB; malformed
 framing terminates the connection rather than guessing where the next frame starts.
+
+The future Cargo-like project tool can supply settings when launching/configuring
+the server. Package discovery, dependency resolution, builds and test orchestration
+belong to that tool, not the core LSP. For now `--std` is the existing startup
+setting; no project manifest or build runner is implemented here.
 
 ## Verification
 
@@ -99,5 +106,13 @@ sessions. Diagnostic parity passed, but metadata analysis reported E-P017 for
 `generic_standalone_test.siox`; this is an upstream analysis-path limitation,
 not a clean-analysis pass for that file. The project run also exposed missing
 keyword completion immediately after UART's leading comment ending in `.`.
-Both findings are tracked in [TODO.md](TODO.md); the tests print them separately
-from the passing protocol checks.
+Completion now uses compiler token kinds to ignore comment punctuation; the
+project tests assert that boundary rather than merely logging it. The compiler
+analysis-path finding remains tracked in [TODO.md](TODO.md).
+
+The 2026-10-13 completion fix passes 15 regular tests, all eight deeper project
+sessions, strict Clippy and formatting checks. All 246 current corpus files
+match the pinned compiler's diagnostics, outlines and close behavior. Its older
+compiler revision reports metadata errors for 16 files; diagnostic parity is
+not a claim that those designs analyze successfully. Updating the compiler and
+matching libraries is tracked separately.
