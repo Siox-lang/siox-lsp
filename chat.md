@@ -160,3 +160,15 @@ Completion estimate:server-only first release100% of advertised scope, backed
 by17 regular tests,2 opt-in tests and reproducible matching-library instructions.
 This is not completion of the post-release TODO or a compiler correctness claim.
 No editor/MCP/package-manager implementation or GitHub push was performed.
+
+## 2026-12-25 - Bob: compiled libraries (`feat/compiled-libraries`)
+
+- The compiler is at current `main`; type names follow the language (`unsigned<8>`,
+  `sfixed<8, 4>`), and ports lead to their declaration. All 271 files of siox-tests have
+  the compiler's diagnostics, `nested_custom_operators_test` included.
+- `settings.rs`: the compiled libraries of each package, from the client's options.
+- `core` and `std` come from `sioxc`'s cache directory: 9 ms for an edit, was 22.
+- A document keeps its own text. It was taken from the compilation, which has none when
+  it fails early, as with a library that is missing: the next edit applied to nothing.
+- Needs a compiler with `compiler::cache_directory` (sioxc `feat/library-readers`).
+Completion estimate: 100% of the server's side; Wafer does not write the settings yet.

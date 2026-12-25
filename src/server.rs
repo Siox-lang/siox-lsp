@@ -3,10 +3,11 @@
 use crate::{
     analysis::Analysis,
     protocol,
+    settings::Settings,
     text::{self, Result},
 };
 use serde_json::{json, Value};
-use siox::compiler::Compiler;
+use siox::compiler::{cache_directory, Compiler};
 use std::{
     collections::{BTreeMap, BTreeSet},
     io::{self, BufRead, Write},
@@ -20,6 +21,7 @@ struct Document {
 
 pub struct Server {
     compiler: Compiler,
+    settings: Settings,
     documents: BTreeMap<String, Document>,
     published: BTreeSet<String>,
     initialized: bool,
@@ -29,8 +31,14 @@ pub struct Server {
 
 impl Server {
     pub fn new(std_root: PathBuf) -> Self {
+        let mut compiler = Compiler::new(std_root);
+        // Most of the time after an edit was for checking `core` and `std` again.
+        if let Some(directory) = cache_directory() {
+            compiler = compiler.with_std_cache(directory);
+        }
         Self {
-            compiler: Compiler::new(std_root),
+            compiler,
+            settings: Settings::default(),
             documents: BTreeMap::new(),
             published: BTreeSet::new(),
             initialized: false,
@@ -95,6 +103,9 @@ impl Server {
                     "initialize" if !self.initialized => {
                         if !params.is_object() {
                             Err((-32602, "initialize params must be an object".into()))
+                        } else if let Err(error) = self.configure(&params["initializationOptions"])
+                        {
+                            Err((-32602, format!("initializationOptions: {error}")))
                         } else {
                             self.initialized = true;
                             self.hierarchical_symbols = params["capabilities"]["textDocument"]
@@ -147,6 +158,26 @@ impl Server {
         Ok(if self.shutdown { 0 } else { 1 })
     }
 
+    /// Take the client's options, if they name packages.
+    fn configure(&mut self, options: &Value) -> Result<bool> {
+        let settings = Settings::new(options)?;
+        let given = settings.is_some();
+        self.settings = settings.unwrap_or(std::mem::take(&mut self.settings));
+        Ok(given)
+    }
+
+    fn analyze_again(&mut self) -> Result<()> {
+        for (uri, document) in &mut self.documents {
+            document.analysis = Analysis::new(
+                &self.compiler,
+                &self.settings,
+                &text::path(uri)?,
+                document.analysis.source(),
+            );
+        }
+        Ok(())
+    }
+
     fn feature(&self, method: &str, params: &Value) -> Result<Value> {
         let uri = text::string(&params["textDocument"], "uri")?;
         let doc = self.documents.get(uri).ok_or("document is not open")?;
@@ -193,7 +224,7 @@ impl Server {
                 let version = input["version"]
                     .as_i64()
                     .ok_or("invalid document version")?;
-                let analysis = Analysis::new(&self.compiler, &path, source);
+                let analysis = Analysis::new(&self.compiler, &self.settings, &path, source);
                 self.documents
                     .insert(uri.into(), Document { version, analysis });
             }
@@ -211,7 +242,8 @@ impl Server {
                     return Ok(false);
                 }
                 let source = text::changed(doc.analysis.source(), &params["contentChanges"])?;
-                doc.analysis = Analysis::new(&self.compiler, &text::path(uri)?, &source);
+                doc.analysis =
+                    Analysis::new(&self.compiler, &self.settings, &text::path(uri)?, &source);
                 doc.version = version;
             }
             "textDocument/didSave" => {
@@ -220,12 +252,24 @@ impl Server {
                     .documents
                     .get_mut(uri)
                     .ok_or("saved document is not open")?;
-                doc.analysis =
-                    Analysis::new(&self.compiler, &text::path(uri)?, doc.analysis.source());
+                doc.analysis = Analysis::new(
+                    &self.compiler,
+                    &self.settings,
+                    &text::path(uri)?,
+                    doc.analysis.source(),
+                );
             }
             "textDocument/didClose" => {
                 let uri = text::string(&params["textDocument"], "uri")?;
                 self.documents.remove(uri);
+            }
+            // A library was built again, or another file of the program changed.
+            "workspace/didChangeWatchedFiles" => self.analyze_again()?,
+            "workspace/didChangeConfiguration" => {
+                if !self.configure(&params["settings"])? {
+                    return Ok(false);
+                }
+                self.analyze_again()?;
             }
             // Sequential requests finish before these can arrive. Do not claim
             // asynchronous cancellation or workspace indexing in this version.

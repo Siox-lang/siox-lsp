@@ -1,7 +1,7 @@
 //! Spawn the real binary, exercise JSON-RPC framing and compiler-backed results.
 
 use serde_json::{json, Value};
-use siox::compiler::{CompileRequest, Compiler, Emit, SourceInput};
+use siox::compiler::{CompileRequest, Compiler, Emit, Extern, SourceInput};
 use siox::diag::Severity;
 use std::{
     io::{BufRead, BufReader, Read, Write},
@@ -102,9 +102,12 @@ impl Client {
         }
     }
     fn initialize(&mut self) -> Value {
+        self.initialize_with(Value::Null)
+    }
+    fn initialize_with(&mut self, options: Value) -> Value {
         let response = self.request(
             "initialize",
-            json!({"processId":null,"rootUri":null,"capabilities":{"textDocument":{"documentSymbol":{"hierarchicalDocumentSymbolSupport":true}}}}),
+            json!({"processId":null,"rootUri":null,"initializationOptions":options,"capabilities":{"textDocument":{"documentSymbol":{"hierarchicalDocumentSymbolSupport":true}}}}),
         );
         assert!(response.get("error").is_none(), "{response}");
         self.notify("initialized", json!({}));
@@ -521,7 +524,7 @@ fn unsaved_diagnostics_incremental_utf16_versions_and_close() {
     client.initialize();
     let uri = uri("siox lsp#😀.siox");
     // A string with a surrogate pair precedes the error on the same line.
-    let source = "module editor; const TEXT: string = \"😀\"; fn bad(x: Missing) {}\n";
+    let source = "module editor; const TEXT: [Char; 1] = \"😀\"; fn bad(x: Missing) {}\n";
     let initial = client.open(&uri, source);
     let missing = errors(&initial)
         .into_iter()
@@ -669,14 +672,16 @@ fn current_compiler_tuple_and_indexed_range_hover() {
     let mut client = Client::new();
     client.initialize();
     let uri = uri("siox-lsp-type-formats.siox");
-    let source = "module editor;\nuse std::bits::unsigned;\nfn pair(value: (integer, integer)) -> (integer, integer) { return value; }\nfn one(value: (integer,)) -> (integer,) { return value; }\nfn ranged(value: unsigned[-2..-4]) -> unsigned[-2..-4] { return value; }\n";
+    let source = "module editor;\nuse std::bits::unsigned;\nuse std::fixed::sfixed;\nfn pair(value: (integer, integer)) -> (integer, integer) { return value; }\nfn one(value: (integer,)) -> (integer,) { return value; }\nfn ranged(value: unsigned<-2..-4>) -> unsigned<-2..-4> { return value; }\nfn plain(value: unsigned<8>) -> unsigned<8> { return value; }\nfn fixed(value: sfixed<8, 4>) -> sfixed<8, 4> { return value; }\n";
     let diagnostics = client.open(&uri, source);
     assert!(errors(&diagnostics).is_empty(), "{diagnostics}");
     let mut cursor = 0;
     for expected in [
         "(integer, integer)",
         "(integer,)",
-        "std::bits::unsigned[-2..-4]",
+        "std::bits::unsigned<-2..-4>",
+        "std::bits::unsigned<8>",
+        "std::fixed::sfixed<8, 4>",
     ] {
         let byte = cursor + source[cursor..].find("return value").unwrap() + 7;
         let hover = client.request("textDocument/hover", position_params(&uri, source, byte));
@@ -946,7 +951,7 @@ fn hardware_views_traits_ports_and_named_process_outline() {
     let mut client = Client::new();
     client.initialize();
     let uri = uri("siox-lsp-hardware.siox");
-    let source = "module editor;\nuse std::bits::unsigned;\nstruct Bus { pub data: unsigned[8] }\nview Source for Bus { data out }\nenum State { Idle, Busy }\ntrait Reset { fn reset(self); }\ntype Word = unsigned[8];\nentity Device { input: Bit in, output: Bit out }\nimpl Device { relay: process { output = input; } }\n";
+    let source = "module editor;\nuse std::bits::unsigned;\nstruct Bus { pub data: unsigned<8> }\nview Source for Bus { data out }\nenum State { Idle, Busy }\ntrait Reset { fn reset(); }\ntype Word = unsigned<8>;\nentity Device { input: Bit in, output: Bit out }\nimpl Device { relay: process { output = input; } }\n";
     let diagnostics = client.open(&uri, source);
     assert!(errors(&diagnostics).is_empty(), "{diagnostics}");
     let result = client.request(
@@ -978,9 +983,8 @@ fn hardware_views_traits_ports_and_named_process_outline() {
         "textDocument/definition",
         position_params(&uri, source, input),
     );
-    // Value-side port checking has not published a resolver declaration ID;
-    // the adapter must not invent an identity by matching the port's spelling.
-    assert_eq!(definition["result"], Value::Null);
+    let port = source.find("input: Bit").unwrap();
+    assert_eq!(definition["result"]["range"]["start"], at(source, port));
     let port_type = client.request(
         "textDocument/typeDefinition",
         position_params(&uri, source, input),
@@ -1060,4 +1064,197 @@ fn cli_arguments_and_compiler_checkout_library_root() {
         "{definition}"
     );
     client.finish();
+}
+
+/// A directory with compiled libraries, as a project tool leaves them.
+struct Workspace(PathBuf);
+
+impl Drop for Workspace {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+impl Workspace {
+    fn new(name: &str) -> Self {
+        let directory =
+            std::env::temp_dir().join(format!("siox-lsp-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&directory);
+        std::fs::create_dir_all(directory.join("libraries")).unwrap();
+        Self(directory)
+    }
+    /// Compile library `name`; its source is written beside it.
+    #[track_caller]
+    fn library(&self, name: &str, source: &str, uses: &[&str]) {
+        // Not beside a program, which would find it there.
+        let path = self.0.join(format!("libraries/{name}.siox"));
+        std::fs::write(&path, source).unwrap();
+        let libraries = uses.iter().map(|name| Extern {
+            name: name.to_string(),
+            path: self.file(name),
+        });
+        let compilation = Compiler::new(std_root()).compile(
+            CompileRequest::new(SourceInput::path(path), Emit::Metadata)
+                .with_library(true)
+                .with_libraries(libraries, [self.0.clone()])
+                .with_output(self.file(name)),
+        );
+        assert!(
+            compilation.succeeded(),
+            "{}",
+            compilation.render_diagnostics()
+        );
+    }
+    fn file(&self, name: &str) -> PathBuf {
+        self.0.join(format!("lib{name}.smeta"))
+    }
+    /// A package below this directory that uses `libraries`.
+    fn package(&self, directory: &str, libraries: &[&str]) -> Value {
+        let libraries: Vec<_> = libraries
+            .iter()
+            .map(|name| json!({"name":name,"path":self.file(name)}))
+            .collect();
+        json!({"directory":self.0.join(directory),"libraries":libraries,"libraryDirectories":[self.0]})
+    }
+    fn uri(&self, path: &str) -> String {
+        Url::from_file_path(self.0.join(path)).unwrap().to_string()
+    }
+}
+
+#[test]
+fn a_package_uses_its_compiled_libraries() {
+    let workspace = Workspace::new("packages");
+    let base = "module base;\npub fn twice(x: integer) -> integer { return 2 * x; }\n";
+    workspace.library("base", base, &[]);
+    let math = "module math;\nuse base::twice;\npub fn four(x: integer) -> integer { return twice(twice(x)); }\n";
+    workspace.library("math", math, &["base"]);
+    let source =
+        "module app;\nuse math::four;\nfn eight(x: integer) -> integer { return 2 * four(x); }\n";
+
+    let mut client = Client::new();
+    // `base` is found by itself, and the package inside another has its own libraries.
+    client.initialize_with(json!({"packages":[
+        workspace.package("app", &["math"]),
+        workspace.package("app/tools", &[]),
+    ]}));
+    let app = workspace.uri("app/main.siox");
+    let opened = client.open(&app, source);
+    assert!(errors(&opened).is_empty(), "{opened}");
+    let tools = client.open(&workspace.uri("app/tools/main.siox"), source);
+    assert!(!errors(&tools).is_empty(), "{tools}");
+    let other = client.open(&workspace.uri("application.siox"), source);
+    assert!(!errors(&other).is_empty(), "{other}");
+
+    // Its declarations are in its source.
+    let call = source.rfind("four(x)").unwrap();
+    let place = position_params(&app, source, call);
+    let definition = client.request("textDocument/definition", place.clone());
+    assert_eq!(
+        definition["result"]["uri"],
+        workspace.uri("libraries/math.siox")
+    );
+    let start = math.find("four").unwrap();
+    assert_eq!(definition["result"]["range"]["start"], at(math, start));
+    let hover = client.request("textDocument/hover", place);
+    let text = hover["result"]["contents"]["value"].as_str().unwrap();
+    assert!(text.contains("math::four"), "{hover}");
+    client.finish();
+}
+
+#[test]
+fn a_library_that_is_built_again_is_read_again() {
+    let workspace = Workspace::new("rebuilt");
+    workspace.library(
+        "math",
+        "module math;\npub fn four() -> integer { return 4; }\n",
+        &[],
+    );
+    let source = "module app;\nuse math::four;\nfn eight() -> integer { return 2 * four(); }\n";
+    let mut client = Client::new();
+    client.initialize_with(json!({"packages":[workspace.package("", &["math"])]}));
+    let app = workspace.uri("app.siox");
+    let opened = client.open(&app, source);
+    assert!(errors(&opened).is_empty(), "{opened}");
+
+    workspace.library(
+        "math",
+        "module math;\npub fn five() -> integer { return 5; }\n",
+        &[],
+    );
+    let changed = json!({"changes":[{"uri":workspace.uri("libmath.smeta"),"type":2}]});
+    client.notify("workspace/didChangeWatchedFiles", changed.clone());
+    let gone = client.diagnostics(&app);
+    assert!(!errors(&gone).is_empty(), "{gone}");
+
+    // One that is not there is an error of the document, and not the end of the server.
+    std::fs::remove_file(workspace.file("math")).unwrap();
+    client.notify("workspace/didChangeWatchedFiles", changed);
+    let missing = client.diagnostics(&app);
+    assert!(missing.to_string().contains("libmath.smeta"), "{missing}");
+    // What was written is still there to be changed.
+    let end = at(source, source.len());
+    let edit = json!({"range":{"start":end,"end":end},"text":"fn more() {}\n"});
+    let document = json!({"uri":app,"version":2});
+    client.notify(
+        "textDocument/didChange",
+        json!({"textDocument":document,"contentChanges":[edit]}),
+    );
+    client.diagnostics_version(&app, 2);
+
+    // Another name for the file, as a project tool gives for other sources.
+    workspace.library(
+        "other",
+        "module math;\npub fn four() -> integer { return 4; }\n",
+        &[],
+    );
+    let library = json!({"name":"math","path":workspace.file("other")});
+    let packages = json!([{"directory":workspace.0,"libraries":[library]}]);
+    // Options that say nothing about packages change nothing.
+    client.notify("workspace/didChangeConfiguration", json!({"settings":{}}));
+    client.notify(
+        "workspace/didChangeConfiguration",
+        json!({"settings":{"packages":packages}}),
+    );
+    let repaired = client.diagnostics(&app);
+    assert!(errors(&repaired).is_empty(), "{repaired}");
+    let document = json!({"textDocument":{"uri":app}});
+    let symbols = client.request("textDocument/documentSymbol", document)["result"].take();
+    let names: Vec<_> = symbols
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| &s["name"])
+        .collect();
+    assert_eq!(names, ["eight", "more"]);
+    client.finish();
+}
+
+#[test]
+fn options_that_make_no_sense_are_refused() {
+    let absolute = std::env::temp_dir();
+    for (packages, message) in [
+        (json!({}), "`packages` is not a list"),
+        (json!([{}]), "missing string `directory`"),
+        (
+            json!([{"directory":"app"}]),
+            "`app` is not an absolute path",
+        ),
+        (
+            json!([{"directory":absolute,"cfg":[1]}]),
+            "`cfg` is not a list of strings",
+        ),
+        (
+            json!([{"directory":absolute,"libraries":[{"name":"a"}]}]),
+            "missing string `path`",
+        ),
+    ] {
+        let mut client = Client::new();
+        let options = json!({"capabilities":{},"initializationOptions":{"packages":packages}});
+        let response = client.request("initialize", options);
+        let error = response["error"]["message"].as_str().unwrap();
+        assert!(error.contains(message), "{error}");
+        // It can still start without them.
+        client.initialize();
+        client.finish();
+    }
 }
