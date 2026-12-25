@@ -222,7 +222,7 @@ dependencies = [
 [[package]]
 name = "siox"
 version = "0.1.0"
-source = "git+https://github.com/Siox-lang/sioxc.git#e341b3714d5bac8f731071e69483cc3f2863bcaf"
+source = "git+https://github.com/Siox-lang/sioxc.git#f83ba75a38054d89445b025212b57d4c895b0109"
 
 [[package]]
 name = "siox-lsp"
