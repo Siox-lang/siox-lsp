@@ -1258,3 +1258,44 @@ fn options_that_make_no_sense_are_refused() {
         client.finish();
     }
 }
+
+#[test]
+fn a_wafer_project_needs_no_settings() {
+    let workspace = Workspace::new("wafer");
+    workspace.library(
+        "math",
+        "module math;\npub fn four() -> integer { return 4; }\n",
+        &[],
+    );
+    let write = |package: Value| {
+        std::fs::create_dir_all(workspace.0.join("target")).unwrap();
+        let text = json!({"packages":[package]}).to_string();
+        std::fs::write(workspace.0.join("target/siox-packages.json"), text).unwrap();
+    };
+    let source = "module app;\nuse math::four;\nfn eight() -> integer { return 2 * four(); }\n";
+    let app = workspace.uri("app/src/main.siox");
+    let mut client = Client::new();
+    client.initialize();
+    // Not built yet.
+    let opened = client.open(&app, source);
+    assert!(!errors(&opened).is_empty(), "{opened}");
+    write(workspace.package("app", &["math"]));
+    client.notify("textDocument/didSave", json!({"textDocument":{"uri":app}}));
+    let built = client.diagnostics(&app);
+    assert!(errors(&built).is_empty(), "{built}");
+    // A file that makes no sense is as none.
+    write(json!({"directory":"app"}));
+    client.notify("textDocument/didSave", json!({"textDocument":{"uri":app}}));
+    assert!(!errors(&client.diagnostics(&app)).is_empty());
+
+    // The client's own settings come first.
+    write(workspace.package("app", &[]));
+    let packages = json!([workspace.package("app", &["math"])]);
+    client.notify(
+        "workspace/didChangeConfiguration",
+        json!({"settings":{"packages":packages}}),
+    );
+    let configured = client.diagnostics(&app);
+    assert!(errors(&configured).is_empty(), "{configured}");
+    client.finish();
+}
