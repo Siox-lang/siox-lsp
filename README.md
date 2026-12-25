@@ -74,10 +74,42 @@ lines and edits splitting surrogate pairs are rejected. See [TODO.md](TODO.md).
 The transport rejects headers over 8 KiB and messages over 64 MiB; malformed
 framing terminates the connection rather than guessing where the next frame starts.
 
-The future Cargo-like project tool can supply settings when launching/configuring
-the server. Package discovery, dependency resolution, builds and test orchestration
-belong to that tool, not the core LSP. For now `--std` is the existing startup
-setting; no project manifest or build runner is implemented here.
+Package discovery, dependency resolution, builds and test orchestration belong to
+the project tool (Wafer), not the core LSP; no project manifest or build runner is
+implemented here. The tool or the client says which libraries a package uses.
+
+## Compiled libraries
+
+The server reads libraries that `sioxc` compiled (`--emit metadata`), and does not
+build them. The client's `initializationOptions` name those of each package:
+
+```json
+{
+  "packages": [
+    {
+      "directory": "/work/app",
+      "libraries": [{ "name": "math", "path": "/work/target/debug/deps/libmath.smeta" }],
+      "libraryDirectories": ["/work/target/debug/deps"],
+      "cfg": ["feature=\"fast\""]
+    }
+  ]
+}
+```
+
+- They are `sioxc`'s `--extern math=…`, `-L dependency=…` and `--cfg` for every
+  document below `directory`; the innermost package counts. Only `directory` is
+  required, and every path is absolute.
+- `workspace/didChangeConfiguration` with `packages` in its `settings` replaces them.
+- `workspace/didChangeWatchedFiles` reads the libraries again. The client chooses what
+  is watched: `**/*.smeta`.
+- Go to definition leads to the source a library was compiled from. Compile it with an
+  absolute path: a relative one is taken from the server's working directory.
+- The server and `sioxc` must be built from the same compiler revision. A library of
+  another one is an error in the document that says so.
+
+`core` and `std` are checked once and kept in `sioxc`'s cache directory
+(`~/.cache/siox`; `SIOX_CACHE_DIR` sets another, empty is off). An edit then takes 9 ms
+where it took 22 (small programs, release build).
 An MCP adapter is likewise a separate repository using the compiler API, not
 another transport or endpoint inside this server.
 

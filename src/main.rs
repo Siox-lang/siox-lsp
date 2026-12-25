@@ -3,6 +3,7 @@
 mod analysis;
 mod protocol;
 mod server;
+mod settings;
 mod text;
 
 use std::{io, path::PathBuf, process::ExitCode};

@@ -10,21 +10,21 @@ use siox::resolve::{DefId, DefKind};
 use siox::syntax::{ast::*, lexer::Lexer, pretty, token::TokenKind};
 use siox::types::Ty;
 
-use crate::text;
+use crate::{settings::Settings, text};
 
 pub struct Analysis {
     pub compilation: Compilation,
+    /// The document. A compilation that fails early has no sources.
+    source: String,
     occurrences: Vec<(Span, DefId, bool)>,
 }
 
 impl Analysis {
-    pub fn new(compiler: &Compiler, path: &Path, source: &str) -> Self {
+    pub fn new(compiler: &Compiler, settings: &Settings, path: &Path, source: &str) -> Self {
         // ponytail: recompile one entry synchronously; use compiler queries if
         // measured edit latency or retained compilation memory requires caching.
-        let compilation = compiler.compile(CompileRequest::new(
-            SourceInput::memory(path, source),
-            Emit::Metadata,
-        ));
+        let request = CompileRequest::new(SourceInput::memory(path, source), Emit::Metadata);
+        let compilation = compiler.compile(settings.apply(path, request));
         let mut occurrences = Vec::new();
         if let Some(resolved) = &compilation.resolved {
             for module in &compilation.modules {
@@ -64,15 +64,13 @@ impl Analysis {
         }
         Self {
             compilation,
+            source: source.to_string(),
             occurrences,
         }
     }
 
     pub fn source(&self) -> &str {
-        self.compilation
-            .entry_file
-            .and_then(|f| self.compilation.sources.get(f))
-            .map_or("", |f| f.text.as_str())
+        &self.source
     }
 
     pub fn span_range(&self, span: Span) -> Option<Value> {
@@ -117,28 +115,58 @@ impl Analysis {
             .map(|(span, ty)| (*span, ty))
     }
 
+    fn declared_name(&self, id: DefId) -> String {
+        let resolved = self.compilation.resolved.as_ref();
+        resolved
+            .and_then(|resolved| resolved.qualified_name(id))
+            .unwrap_or_default()
+    }
+
+    /// Whether a family is written with a width and a fraction, as `sfixed<8, 4>`: its
+    /// array has bounds. The checked declaration is without them, its text is not.
+    fn is_format(&self, family: DefId) -> bool {
+        let resolved = self.compilation.resolved.as_ref();
+        let declared = resolved.and_then(|resolved| resolved.def(family)?.span);
+        let mut items = self.compilation.modules.iter().flat_map(|m| &m.items);
+        items.any(|item| match item {
+            Item::Struct(StructDecl {
+                name,
+                base: Some(Type::Indexed { span, .. }),
+                ..
+            }) if Some(name.span) == declared => {
+                let source = self.compilation.sources.get(span.file);
+                let text = source.and_then(|s| s.text.get(span.start as usize..span.end as usize));
+                text.is_some_and(|text| text.contains(';'))
+            }
+            _ => false,
+        })
+    }
+
     fn type_name(&self, ty: &Ty) -> String {
         match ty {
             Ty::Integer => "integer".into(),
+            Ty::Natural => "natural".into(),
             Ty::Real => "real".into(),
             Ty::Char => "Char".into(),
-            Ty::Named(id) => self
-                .compilation
-                .resolved
-                .as_ref()
-                .and_then(|r| r.qualified_name(*id))
-                .unwrap_or_default(),
+            Ty::Named(id, _) => self.declared_name(*id),
             Ty::Array {
                 elem,
                 len,
                 family,
                 low,
             } => {
-                let name = family.clone().unwrap_or_else(|| self.type_name(elem));
-                if *low == 0 || *len == 0 {
-                    format!("{name}[{len}]")
-                } else {
-                    format!("{name}[{}..{low}]", i128::from(*low) + i128::from(*len) - 1)
+                // A family is written with its width, and a format with its fraction.
+                let high = i128::from(*low) + i128::from(*len) - 1;
+                match family.map(|family| self.declared_name(family)) {
+                    // A width that is not known here.
+                    Some(name) if *len == 0 => name,
+                    Some(name) if family.is_some_and(|family| self.is_format(family)) => {
+                        format!("{name}<{len}, {}>", -i128::from(*low))
+                    }
+                    Some(name) if *low == 0 => format!("{name}<{len}>"),
+                    Some(name) => format!("{name}<{high}..{low}>"),
+                    None if *low == 0 || *len == 0 => format!("{}[{len}]", self.type_name(elem)),
+                    None => format!("{}[{high}..{low}]", self.type_name(elem)),
                 }
             }
             Ty::Tuple(elements) => {
@@ -192,7 +220,7 @@ impl Analysis {
     }
 
     pub fn type_definition(&self, byte: usize) -> Value {
-        let Some((_, Ty::Named(id))) = self.ty_at(byte) else {
+        let Some((_, Ty::Named(id, _))) = self.ty_at(byte) else {
             return Value::Null;
         };
         self.compilation
