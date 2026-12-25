@@ -1,4 +1,4 @@
-//! What the project tool tells the server: the compiled libraries of each package.
+//! The compiled libraries of each package, from the client or from Wafer's last build.
 
 use crate::text::{self, Result};
 use serde_json::Value;
@@ -75,12 +75,39 @@ impl Settings {
         Ok(Some(Self { packages }))
     }
 
-    /// `request` as the package of `document` is compiled: the innermost one it is in.
-    pub fn apply(&self, document: &Path, request: CompileRequest) -> CompileRequest {
-        let package = (self.packages.iter())
+    /// The innermost package that `document` is in.
+    fn package(&self, document: &Path) -> Option<Package> {
+        let packages = self.packages.iter();
+        packages
             .filter(|package| document.starts_with(&package.directory))
-            .max_by_key(|package| package.directory.components().count());
-        let Some(package) = package.cloned() else {
+            .max_by_key(|package| package.directory.components().count())
+            .cloned()
+    }
+
+    /// What Wafer's last build left in a directory above `document`. It is read every
+    /// time: the next build may say something else.
+    fn built(document: &Path) -> Option<Package> {
+        document.ancestors().skip(1).find_map(|directory| {
+            let file = directory.join("target/siox-packages.json");
+            let text = std::fs::read(&file).ok()?;
+            let settings = serde_json::from_slice(&text)
+                .map_err(|error| error.to_string())
+                .and_then(|options| Self::new(&options));
+            match settings {
+                Ok(settings) => settings?.package(document),
+                Err(error) => {
+                    eprintln!("siox-lsp: {}: {error}", file.display());
+                    None
+                }
+            }
+        })
+    }
+
+    /// `request` as the package of `document` is compiled: as the client says, or as
+    /// Wafer did it.
+    pub fn apply(&self, document: &Path, request: CompileRequest) -> CompileRequest {
+        let package = self.package(document).or_else(|| Self::built(document));
+        let Some(package) = package else {
             return request;
         };
         request

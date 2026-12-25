@@ -172,3 +172,9 @@ No editor/MCP/package-manager implementation or GitHub push was performed.
   it fails early, as with a library that is missing: the next edit applied to nothing.
 - Needs a compiler with `compiler::cache_directory` (sioxc `feat/library-readers`).
 Completion estimate: 100% of the server's side; Wafer does not write the settings yet.
+
+## 2026-12-25 - Bob: no settings in a Wafer project (`feat/wafer-packages`)
+
+- The server reads `target/siox-packages.json` above a document, which Wafer writes in
+  every build (its branch `feat/editor-packages`), if the client says nothing.
+Completion estimate: 100%.

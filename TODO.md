@@ -16,8 +16,7 @@ features are verified against the compiler revision pinned in `Cargo.lock`.
 - Comment-preserving compiler formatting before formatting commented source.
 - Installation/package tooling for matching `core/` and `std/`; editor distribution
   and Marketplace publication after the client/server packaging is ready.
-- Wafer writing the `packages` settings (README, "Compiled libraries"); keep package
-  discovery, builds and test orchestration outside the language server. Do not
-  invent a competing project manifest here.
+- Keep package discovery, builds and test orchestration outside the language server.
+  Do not invent a competing project manifest here.
 - MCP support belongs in a separate repository using the compiler API, not in
   the core LSP. No MCP endpoint is part of this server-only first release.

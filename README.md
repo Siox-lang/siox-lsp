@@ -81,7 +81,13 @@ implemented here. The tool or the client says which libraries a package uses.
 ## Compiled libraries
 
 The server reads libraries that `sioxc` compiled (`--emit metadata`), and does not
-build them. The client's `initializationOptions` name those of each package:
+build them. In a Wafer project it needs no settings: `wafer check`, `build` and `test`
+write what each package uses to `target/siox-packages.json`, and the server looks for
+that file in the directories above a document. Run `wafer check` after a change to a
+dependency or to the dependencies of a package.
+
+Without Wafer, or with a target directory elsewhere, the client's
+`initializationOptions` name them, in the form of that file. They come first:
 
 ```json
 {
