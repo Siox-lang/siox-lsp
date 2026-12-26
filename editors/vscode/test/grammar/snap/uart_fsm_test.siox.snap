@@ -1,0 +1,1387 @@
+>// A UART transmitter: an FSM with a datapath, checked against the protocol.
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>//
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+>// The corpus had one FSM, and it is a state register and nothing else — three
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// states, four edges, one input, and the state itself as the only output. This
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// one combines what a real controller does: an enum state driven by `match`
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// inside a clocked block, a shift register and a counter advanced by the same
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// edge, a synchronous reset, a Moore output (`busy`, from the state alone) and
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// a registered data output.
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>//
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+>// The expected serial stream is the RS-232 framing of one byte, not anything
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// the compiler produced: a start bit 0, eight data bits least-significant
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// first, then a stop bit 1. For 0xA5 (10100101) the data bits are therefore
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// 1, 0, 1, 0, 0, 1, 0, 1.
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>//
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+>// Writing this found `Bit(sh[0])` — the obvious way to move a bit out of a
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// vector — typechecking and then failing after every stage reported success.
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// There is no `From<Logic> for Bit` and there should not be, since `Bit` has
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// nowhere to put `'X'` or `'Z'`. The line is a `Logic`, which is what a pin is.
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>module uart_fsm_test;
+#^^^^^^ source.siox storage.type.module.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^^^ source.siox entity.name.namespace.siox
+#                    ^ source.siox punctuation.terminator.siox
+>
+>use std::logic::{Bit, Logic};
+#^^^ source.siox meta.import.siox keyword.other.import.siox
+#   ^ source.siox meta.import.siox
+#    ^^^ source.siox meta.import.siox entity.name.namespace.siox
+#       ^^ source.siox meta.import.siox keyword.operator.namespace.siox
+#         ^^^^^ source.siox meta.import.siox entity.name.namespace.siox
+#              ^^ source.siox meta.import.siox keyword.operator.namespace.siox
+#                ^ source.siox meta.import.siox
+#                 ^^^ source.siox meta.import.siox entity.name.type.siox
+#                    ^ source.siox meta.import.siox punctuation.separator.siox
+#                     ^ source.siox meta.import.siox
+#                      ^^^^^ source.siox meta.import.siox entity.name.type.siox
+#                           ^ source.siox meta.import.siox
+#                            ^ source.siox meta.import.siox punctuation.terminator.siox
+>use std::bits::unsigned;
+#^^^ source.siox meta.import.siox keyword.other.import.siox
+#   ^ source.siox meta.import.siox
+#    ^^^ source.siox meta.import.siox entity.name.namespace.siox
+#       ^^ source.siox meta.import.siox keyword.operator.namespace.siox
+#         ^^^^ source.siox meta.import.siox entity.name.namespace.siox
+#             ^^ source.siox meta.import.siox keyword.operator.namespace.siox
+#               ^^^^^^^^ source.siox meta.import.siox support.type.siox
+#                       ^ source.siox meta.import.siox punctuation.terminator.siox
+>
+>enum TxState { Idle, Start, Data, Stop }
+#^^^^ source.siox storage.type.enum.siox
+#    ^ source.siox
+#     ^^^^^^^ source.siox entity.name.type.enum.siox
+#            ^^^ source.siox
+#               ^^^^ source.siox entity.name.type.siox
+#                   ^ source.siox punctuation.separator.siox
+#                    ^ source.siox
+#                     ^^^^^ source.siox entity.name.type.siox
+#                          ^ source.siox punctuation.separator.siox
+#                           ^ source.siox
+#                            ^^^^ source.siox entity.name.type.siox
+#                                ^ source.siox punctuation.separator.siox
+#                                 ^ source.siox
+#                                  ^^^^ source.siox entity.name.type.siox
+#                                      ^^^ source.siox
+>
+>entity Uart {
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^ source.siox entity.name.type.entity.siox
+#           ^^^ source.siox
+>    clk: Bit in,
+#^^^^^^^^^ source.siox
+#         ^^^ source.siox entity.name.type.siox
+#            ^ source.siox
+#             ^^ source.siox storage.modifier.direction.siox
+#               ^ source.siox punctuation.separator.siox
+>    rst: Bit in,
+#^^^^^^^^^ source.siox
+#         ^^^ source.siox entity.name.type.siox
+#            ^ source.siox
+#             ^^ source.siox storage.modifier.direction.siox
+#               ^ source.siox punctuation.separator.siox
+>    send: Bit in,
+#^^^^^^^^^^ source.siox
+#          ^^^ source.siox entity.name.type.siox
+#             ^ source.siox
+#              ^^ source.siox storage.modifier.direction.siox
+#                ^ source.siox punctuation.separator.siox
+>    dataIn: unsigned<8> in,
+#^^^^^^^^^^^^ source.siox
+#            ^^^^^^^^ source.siox support.type.siox
+#                    ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                     ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                      ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                       ^ source.siox
+#                        ^^ source.siox storage.modifier.direction.siox
+#                          ^ source.siox punctuation.separator.siox
+>    tx: Logic out,
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.type.siox
+#             ^ source.siox
+#              ^^^ source.siox storage.modifier.direction.siox
+#                 ^ source.siox punctuation.separator.siox
+>    busy: Bit out
+#^^^^^^^^^^ source.siox
+#          ^^^ source.siox entity.name.type.siox
+#             ^ source.siox
+#              ^^^ source.siox storage.modifier.direction.siox
+>}
+#^^ source.siox
+>impl Uart {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^ source.siox meta.impl.siox entity.name.type.siox
+#         ^ source.siox meta.impl.siox
+#          ^^ source.siox
+>    let state: TxState = TxState::Idle;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^ source.siox
+#               ^^^^^^^ source.siox entity.name.type.siox
+#                      ^ source.siox
+#                       ^ source.siox keyword.operator.assignment.siox
+#                        ^ source.siox
+#                         ^^^^^^^ source.siox entity.name.type.siox
+#                                ^^ source.siox keyword.operator.namespace.siox
+#                                  ^^^^ source.siox entity.name.type.siox
+#                                      ^ source.siox punctuation.terminator.siox
+>    let sh: unsigned<8> = 0;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^ source.siox
+#            ^^^^^^^^ source.siox support.type.siox
+#                    ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                     ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                      ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                       ^ source.siox
+#                        ^ source.siox keyword.operator.assignment.siox
+#                         ^ source.siox
+#                          ^ source.siox constant.numeric.integer.siox
+#                           ^ source.siox punctuation.terminator.siox
+>    let cnt: unsigned<4> = 0;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^ source.siox
+#             ^^^^^^^^ source.siox support.type.siox
+#                     ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                      ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                       ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                        ^ source.siox
+#                         ^ source.siox keyword.operator.assignment.siox
+#                          ^ source.siox
+#                           ^ source.siox constant.numeric.integer.siox
+#                            ^ source.siox punctuation.terminator.siox
+>    let txr: Logic = '1';
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^ source.siox
+#             ^^^^^ source.siox entity.name.type.siox
+#                  ^ source.siox
+#                   ^ source.siox keyword.operator.assignment.siox
+#                    ^ source.siox
+#                     ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                      ^ source.siox string.quoted.single.char.siox
+#                       ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                        ^ source.siox punctuation.terminator.siox
+>
+>    if clk.rising() {
+#^^^^ source.siox
+#    ^^ source.siox keyword.control.siox
+#      ^^^^^ source.siox
+#           ^^^^^^ source.siox entity.name.function.siox
+#                 ^^^^^ source.siox
+>        if rst == '1' {
+#^^^^^^^^ source.siox
+#        ^^ source.siox keyword.control.siox
+#          ^^^^^ source.siox
+#               ^^ source.siox keyword.operator.comparison.siox
+#                 ^ source.siox
+#                  ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                   ^ source.siox string.quoted.single.char.siox
+#                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                     ^^^ source.siox
+>            state = TxState::Idle;
+#^^^^^^^^^^^^^^^^^^ source.siox
+#                  ^ source.siox keyword.operator.assignment.siox
+#                   ^ source.siox
+#                    ^^^^^^^ source.siox entity.name.type.siox
+#                           ^^ source.siox keyword.operator.namespace.siox
+#                             ^^^^ source.siox entity.name.type.siox
+#                                 ^ source.siox punctuation.terminator.siox
+>            txr = '1';
+#^^^^^^^^^^^^^^^^ source.siox
+#                ^ source.siox keyword.operator.assignment.siox
+#                 ^ source.siox
+#                  ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                   ^ source.siox string.quoted.single.char.siox
+#                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                     ^ source.siox punctuation.terminator.siox
+>            cnt = 0;
+#^^^^^^^^^^^^^^^^ source.siox
+#                ^ source.siox keyword.operator.assignment.siox
+#                 ^ source.siox
+#                  ^ source.siox constant.numeric.integer.siox
+#                   ^ source.siox punctuation.terminator.siox
+>        } else {
+#^^^^^^^^^^ source.siox
+#          ^^^^ source.siox keyword.control.siox
+#              ^^^ source.siox
+>            match state {
+#^^^^^^^^^^^^ source.siox
+#            ^^^^^ source.siox keyword.control.siox
+#                 ^^^^^^^^^ source.siox
+>                TxState::Idle => {
+#^^^^^^^^^^^^^^^^ source.siox
+#                ^^^^^^^ source.siox entity.name.type.siox
+#                       ^^ source.siox keyword.operator.namespace.siox
+#                         ^^^^ source.siox entity.name.type.siox
+#                             ^ source.siox
+#                              ^^ source.siox keyword.operator.arrow.fat.siox
+#                                ^^^ source.siox
+>                    txr = '1';
+#^^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                        ^ source.siox keyword.operator.assignment.siox
+#                         ^ source.siox
+#                          ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                           ^ source.siox string.quoted.single.char.siox
+#                            ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                             ^ source.siox punctuation.terminator.siox
+>                    if send == '1' { sh = dataIn; state = TxState::Start; }
+#^^^^^^^^^^^^^^^^^^^^ source.siox
+#                    ^^ source.siox keyword.control.siox
+#                      ^^^^^^ source.siox
+#                            ^^ source.siox keyword.operator.comparison.siox
+#                              ^ source.siox
+#                               ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                ^ source.siox string.quoted.single.char.siox
+#                                 ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                  ^^^^^^ source.siox
+#                                        ^ source.siox keyword.operator.assignment.siox
+#                                         ^^^^^^^ source.siox
+#                                                ^ source.siox punctuation.terminator.siox
+#                                                 ^^^^^^^ source.siox
+#                                                        ^ source.siox keyword.operator.assignment.siox
+#                                                         ^ source.siox
+#                                                          ^^^^^^^ source.siox entity.name.type.siox
+#                                                                 ^^ source.siox keyword.operator.namespace.siox
+#                                                                   ^^^^^ source.siox entity.name.type.siox
+#                                                                        ^ source.siox punctuation.terminator.siox
+#                                                                         ^^^ source.siox
+>                }
+#^^^^^^^^^^^^^^^^^^ source.siox
+>                TxState::Start => { txr = '0'; cnt = 0; state = TxState::Data; }
+#^^^^^^^^^^^^^^^^ source.siox
+#                ^^^^^^^ source.siox entity.name.type.siox
+#                       ^^ source.siox keyword.operator.namespace.siox
+#                         ^^^^^ source.siox entity.name.type.siox
+#                              ^ source.siox
+#                               ^^ source.siox keyword.operator.arrow.fat.siox
+#                                 ^^^^^^^ source.siox
+#                                        ^ source.siox keyword.operator.assignment.siox
+#                                         ^ source.siox
+#                                          ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                           ^ source.siox string.quoted.single.char.siox
+#                                            ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                             ^ source.siox punctuation.terminator.siox
+#                                              ^^^^^ source.siox
+#                                                   ^ source.siox keyword.operator.assignment.siox
+#                                                    ^ source.siox
+#                                                     ^ source.siox constant.numeric.integer.siox
+#                                                      ^ source.siox punctuation.terminator.siox
+#                                                       ^^^^^^^ source.siox
+#                                                              ^ source.siox keyword.operator.assignment.siox
+#                                                               ^ source.siox
+#                                                                ^^^^^^^ source.siox entity.name.type.siox
+#                                                                       ^^ source.siox keyword.operator.namespace.siox
+#                                                                         ^^^^ source.siox entity.name.type.siox
+#                                                                             ^ source.siox punctuation.terminator.siox
+#                                                                              ^^^ source.siox
+>                TxState::Data => {
+#^^^^^^^^^^^^^^^^ source.siox
+#                ^^^^^^^ source.siox entity.name.type.siox
+#                       ^^ source.siox keyword.operator.namespace.siox
+#                         ^^^^ source.siox entity.name.type.siox
+#                             ^ source.siox
+#                              ^^ source.siox keyword.operator.arrow.fat.siox
+#                                ^^^ source.siox
+>                    // Next-state semantics: `txr` takes the *old* low bit while
+#^^^^^^^^^^^^^^^^^^^^ source.siox
+#                    ^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>                    // `sh` takes the old value shifted, so the two do not race.
+#^^^^^^^^^^^^^^^^^^^^ source.siox
+#                    ^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>                    txr = sh[0];
+#^^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                        ^ source.siox keyword.operator.assignment.siox
+#                         ^^^^ source.siox
+#                             ^ source.siox constant.numeric.integer.siox
+#                              ^ source.siox
+#                               ^ source.siox punctuation.terminator.siox
+>                    sh = sh >> 1;
+#^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                       ^ source.siox keyword.operator.assignment.siox
+#                        ^^^^ source.siox
+#                            ^^ source.siox keyword.operator.shift.siox
+#                              ^ source.siox
+#                               ^ source.siox constant.numeric.integer.siox
+#                                ^ source.siox punctuation.terminator.siox
+>                    if cnt == 7 { state = TxState::Stop; } else { cnt = cnt + 1; }
+#^^^^^^^^^^^^^^^^^^^^ source.siox
+#                    ^^ source.siox keyword.control.siox
+#                      ^^^^^ source.siox
+#                           ^^ source.siox keyword.operator.comparison.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^^^^^^^^ source.siox
+#                                        ^ source.siox keyword.operator.assignment.siox
+#                                         ^ source.siox
+#                                          ^^^^^^^ source.siox entity.name.type.siox
+#                                                 ^^ source.siox keyword.operator.namespace.siox
+#                                                   ^^^^ source.siox entity.name.type.siox
+#                                                       ^ source.siox punctuation.terminator.siox
+#                                                        ^^^ source.siox
+#                                                           ^^^^ source.siox keyword.control.siox
+#                                                               ^^^^^^^ source.siox
+#                                                                      ^ source.siox keyword.operator.assignment.siox
+#                                                                       ^^^^^ source.siox
+#                                                                            ^ source.siox keyword.operator.arithmetic.siox
+#                                                                             ^ source.siox
+#                                                                              ^ source.siox constant.numeric.integer.siox
+#                                                                               ^ source.siox punctuation.terminator.siox
+#                                                                                ^^^ source.siox
+>                }
+#^^^^^^^^^^^^^^^^^^ source.siox
+>                TxState::Stop => { txr = '1'; state = TxState::Idle; }
+#^^^^^^^^^^^^^^^^ source.siox
+#                ^^^^^^^ source.siox entity.name.type.siox
+#                       ^^ source.siox keyword.operator.namespace.siox
+#                         ^^^^ source.siox entity.name.type.siox
+#                             ^ source.siox
+#                              ^^ source.siox keyword.operator.arrow.fat.siox
+#                                ^^^^^^^ source.siox
+#                                       ^ source.siox keyword.operator.assignment.siox
+#                                        ^ source.siox
+#                                         ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                          ^ source.siox string.quoted.single.char.siox
+#                                           ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                            ^ source.siox punctuation.terminator.siox
+#                                             ^^^^^^^ source.siox
+#                                                    ^ source.siox keyword.operator.assignment.siox
+#                                                     ^ source.siox
+#                                                      ^^^^^^^ source.siox entity.name.type.siox
+#                                                             ^^ source.siox keyword.operator.namespace.siox
+#                                                               ^^^^ source.siox entity.name.type.siox
+#                                                                   ^ source.siox punctuation.terminator.siox
+#                                                                    ^^^ source.siox
+>            }
+#^^^^^^^^^^^^^^ source.siox
+>        }
+#^^^^^^^^^^ source.siox
+>    }
+#^^^^^^ source.siox
+>
+>    tx = txr;
+#^^^^^^^ source.siox
+#       ^ source.siox keyword.operator.assignment.siox
+#        ^^^^ source.siox
+#            ^ source.siox punctuation.terminator.siox
+>    busy = if state == TxState::Idle { '0' } else { '1' };
+#^^^^^^^^^ source.siox
+#         ^ source.siox keyword.operator.assignment.siox
+#          ^ source.siox
+#           ^^ source.siox keyword.control.siox
+#             ^^^^^^^ source.siox
+#                    ^^ source.siox keyword.operator.comparison.siox
+#                      ^ source.siox
+#                       ^^^^^^^ source.siox entity.name.type.siox
+#                              ^^ source.siox keyword.operator.namespace.siox
+#                                ^^^^ source.siox entity.name.type.siox
+#                                    ^^^ source.siox
+#                                       ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                        ^ source.siox string.quoted.single.char.siox
+#                                         ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                          ^^^ source.siox
+#                                             ^^^^ source.siox keyword.control.siox
+#                                                 ^^^ source.siox
+#                                                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                                     ^ source.siox string.quoted.single.char.siox
+#                                                      ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                                       ^^ source.siox
+#                                                         ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>
+>#[test]
+#^ source.siox meta.attribute.siox punctuation.definition.attribute.siox
+# ^ source.siox meta.attribute.siox punctuation.definition.attribute.begin.siox
+#  ^^^^ source.siox meta.attribute.siox entity.other.attribute-name.siox
+#      ^ source.siox meta.attribute.siox punctuation.definition.attribute.end.siox
+>entity UartFsmTest {}
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^ source.siox entity.name.type.entity.siox
+#                  ^^^^ source.siox
+>impl UartFsmTest {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                ^ source.siox meta.impl.siox
+#                 ^^ source.siox
+>    let clk: Bit = '0';
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^ source.siox
+#             ^^^ source.siox entity.name.type.siox
+#                ^ source.siox
+#                 ^ source.siox keyword.operator.assignment.siox
+#                  ^ source.siox
+#                   ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                    ^ source.siox string.quoted.single.char.siox
+#                     ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                      ^ source.siox punctuation.terminator.siox
+>    let rst: Bit = '0';
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^ source.siox
+#             ^^^ source.siox entity.name.type.siox
+#                ^ source.siox
+#                 ^ source.siox keyword.operator.assignment.siox
+#                  ^ source.siox
+#                   ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                    ^ source.siox string.quoted.single.char.siox
+#                     ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                      ^ source.siox punctuation.terminator.siox
+>    let send: Bit = '0';
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^ source.siox
+#              ^^^ source.siox entity.name.type.siox
+#                 ^ source.siox
+#                  ^ source.siox keyword.operator.assignment.siox
+#                   ^ source.siox
+#                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                     ^ source.siox string.quoted.single.char.siox
+#                      ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                       ^ source.siox punctuation.terminator.siox
+>    let d: unsigned<8> = 0;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^ source.siox
+#           ^^^^^^^^ source.siox support.type.siox
+#                   ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                    ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                     ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                      ^ source.siox
+#                       ^ source.siox keyword.operator.assignment.siox
+#                        ^ source.siox
+#                         ^ source.siox constant.numeric.integer.siox
+#                          ^ source.siox punctuation.terminator.siox
+>    let tx: Logic;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^ source.siox
+#            ^^^^^ source.siox entity.name.type.siox
+#                 ^ source.siox punctuation.terminator.siox
+>    let busy: Bit;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^ source.siox
+#              ^^^ source.siox entity.name.type.siox
+#                 ^ source.siox punctuation.terminator.siox
+>    let u: Uart = { .clk = clk, .rst = rst, .send = send, .dataIn = d,
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^ source.siox
+#           ^^^^ source.siox entity.name.type.siox
+#               ^ source.siox
+#                ^ source.siox keyword.operator.assignment.siox
+#                 ^^^^^^^^ source.siox
+#                         ^ source.siox keyword.operator.assignment.siox
+#                          ^^^^ source.siox
+#                              ^ source.siox punctuation.separator.siox
+#                               ^^^^^^ source.siox
+#                                     ^ source.siox keyword.operator.assignment.siox
+#                                      ^^^^ source.siox
+#                                          ^ source.siox punctuation.separator.siox
+#                                           ^^^^^^^ source.siox
+#                                                  ^ source.siox keyword.operator.assignment.siox
+#                                                   ^^^^^ source.siox
+#                                                        ^ source.siox punctuation.separator.siox
+#                                                         ^^^^^^^^^ source.siox
+#                                                                  ^ source.siox keyword.operator.assignment.siox
+#                                                                   ^^ source.siox
+#                                                                     ^ source.siox punctuation.separator.siox
+>                    .tx = tx, .busy = busy };
+#^^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                        ^ source.siox keyword.operator.assignment.siox
+#                         ^^^ source.siox
+#                            ^ source.siox punctuation.separator.siox
+#                             ^^^^^^^ source.siox
+#                                    ^ source.siox keyword.operator.assignment.siox
+#                                     ^^^^^^^ source.siox
+#                                            ^ source.siox punctuation.terminator.siox
+>    clk = not clk after 5ns;
+#^^^^^^^^ source.siox
+#        ^ source.siox keyword.operator.assignment.siox
+#         ^ source.siox
+#          ^^^ source.siox keyword.operator.logical.siox
+#             ^^^^^ source.siox
+#                  ^^^^^ source.siox keyword.other.siox
+#                       ^ source.siox
+#                        ^ source.siox constant.numeric.integer.siox
+#                         ^^ source.siox keyword.other.unit.siox
+#                           ^ source.siox punctuation.terminator.siox
+>
+>    // 0xA5 = 10100101. Least-significant bit first: 1 0 1 0 0 1 0 1.
+#^^^^ source.siox
+#    ^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>    d = 165;
+#^^^^^^ source.siox
+#      ^ source.siox keyword.operator.assignment.siox
+#       ^ source.siox
+#        ^^^ source.siox constant.numeric.integer.siox
+#           ^ source.siox punctuation.terminator.siox
+>    send = '1';
+#^^^^^^^^^ source.siox
+#         ^ source.siox keyword.operator.assignment.siox
+#          ^ source.siox
+#           ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#            ^ source.siox string.quoted.single.char.siox
+#             ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#              ^ source.siox punctuation.terminator.siox
+>    await clk.rising(); await 1ns;
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^^^^^ source.siox
+#              ^^^^^^ source.siox entity.name.function.siox
+#                    ^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^^^^^ source.siox keyword.control.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^ source.siox keyword.other.unit.siox
+#                                 ^ source.siox punctuation.terminator.siox
+>    assert!(tx == '1', "the line idles high while the byte is loaded");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^ source.siox
+#               ^^ source.siox keyword.operator.comparison.siox
+#                 ^ source.siox
+#                  ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                   ^ source.siox string.quoted.single.char.siox
+#                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                     ^ source.siox punctuation.separator.siox
+#                      ^ source.siox
+#                       ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                    ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                     ^ source.siox
+#                                                                      ^ source.siox punctuation.terminator.siox
+>    assert!(busy == '1', "and the machine leaves Idle on the same edge");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^ source.siox
+#                 ^^ source.siox keyword.operator.comparison.siox
+#                   ^ source.siox
+#                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                     ^ source.siox string.quoted.single.char.siox
+#                      ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                       ^ source.siox punctuation.separator.siox
+#                        ^ source.siox
+#                         ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                      ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                       ^ source.siox
+#                                                                        ^ source.siox punctuation.terminator.siox
+>
+>    send = '0';
+#^^^^^^^^^ source.siox
+#         ^ source.siox keyword.operator.assignment.siox
+#          ^ source.siox
+#           ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#            ^ source.siox string.quoted.single.char.siox
+#             ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#              ^ source.siox punctuation.terminator.siox
+>    await clk.rising(); await 1ns;
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^^^^^ source.siox
+#              ^^^^^^ source.siox entity.name.function.siox
+#                    ^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^^^^^ source.siox keyword.control.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^ source.siox keyword.other.unit.siox
+#                                 ^ source.siox punctuation.terminator.siox
+>    assert!(tx == '0', "the start bit is low");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^ source.siox
+#               ^^ source.siox keyword.operator.comparison.siox
+#                 ^ source.siox
+#                  ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                   ^ source.siox string.quoted.single.char.siox
+#                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                     ^ source.siox punctuation.separator.siox
+#                      ^ source.siox
+#                       ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                        ^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                            ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                             ^ source.siox
+#                                              ^ source.siox punctuation.terminator.siox
+>
+>    await clk.rising(); await 1ns; assert!(tx == '1', "d0 = 1");
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^^^^^ source.siox
+#              ^^^^^^ source.siox entity.name.function.siox
+#                    ^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^^^^^ source.siox keyword.control.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^ source.siox keyword.other.unit.siox
+#                                 ^ source.siox punctuation.terminator.siox
+#                                  ^ source.siox
+#                                   ^^^^^^ source.siox entity.name.function.macro.siox
+#                                         ^ source.siox entity.name.function.macro.siox
+#                                          ^^^^ source.siox
+#                                              ^^ source.siox keyword.operator.comparison.siox
+#                                                ^ source.siox
+#                                                 ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                                  ^ source.siox string.quoted.single.char.siox
+#                                                   ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                                    ^ source.siox punctuation.separator.siox
+#                                                     ^ source.siox
+#                                                      ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                                       ^^^^^^ source.siox string.quoted.double.siox
+#                                                             ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                              ^ source.siox
+#                                                               ^ source.siox punctuation.terminator.siox
+>    await clk.rising(); await 1ns; assert!(tx == '0', "d1 = 0");
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^^^^^ source.siox
+#              ^^^^^^ source.siox entity.name.function.siox
+#                    ^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^^^^^ source.siox keyword.control.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^ source.siox keyword.other.unit.siox
+#                                 ^ source.siox punctuation.terminator.siox
+#                                  ^ source.siox
+#                                   ^^^^^^ source.siox entity.name.function.macro.siox
+#                                         ^ source.siox entity.name.function.macro.siox
+#                                          ^^^^ source.siox
+#                                              ^^ source.siox keyword.operator.comparison.siox
+#                                                ^ source.siox
+#                                                 ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                                  ^ source.siox string.quoted.single.char.siox
+#                                                   ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                                    ^ source.siox punctuation.separator.siox
+#                                                     ^ source.siox
+#                                                      ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                                       ^^^^^^ source.siox string.quoted.double.siox
+#                                                             ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                              ^ source.siox
+#                                                               ^ source.siox punctuation.terminator.siox
+>    await clk.rising(); await 1ns; assert!(tx == '1', "d2 = 1");
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^^^^^ source.siox
+#              ^^^^^^ source.siox entity.name.function.siox
+#                    ^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^^^^^ source.siox keyword.control.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^ source.siox keyword.other.unit.siox
+#                                 ^ source.siox punctuation.terminator.siox
+#                                  ^ source.siox
+#                                   ^^^^^^ source.siox entity.name.function.macro.siox
+#                                         ^ source.siox entity.name.function.macro.siox
+#                                          ^^^^ source.siox
+#                                              ^^ source.siox keyword.operator.comparison.siox
+#                                                ^ source.siox
+#                                                 ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                                  ^ source.siox string.quoted.single.char.siox
+#                                                   ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                                    ^ source.siox punctuation.separator.siox
+#                                                     ^ source.siox
+#                                                      ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                                       ^^^^^^ source.siox string.quoted.double.siox
+#                                                             ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                              ^ source.siox
+#                                                               ^ source.siox punctuation.terminator.siox
+>    await clk.rising(); await 1ns; assert!(tx == '0', "d3 = 0");
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^^^^^ source.siox
+#              ^^^^^^ source.siox entity.name.function.siox
+#                    ^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^^^^^ source.siox keyword.control.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^ source.siox keyword.other.unit.siox
+#                                 ^ source.siox punctuation.terminator.siox
+#                                  ^ source.siox
+#                                   ^^^^^^ source.siox entity.name.function.macro.siox
+#                                         ^ source.siox entity.name.function.macro.siox
+#                                          ^^^^ source.siox
+#                                              ^^ source.siox keyword.operator.comparison.siox
+#                                                ^ source.siox
+#                                                 ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                                  ^ source.siox string.quoted.single.char.siox
+#                                                   ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                                    ^ source.siox punctuation.separator.siox
+#                                                     ^ source.siox
+#                                                      ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                                       ^^^^^^ source.siox string.quoted.double.siox
+#                                                             ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                              ^ source.siox
+#                                                               ^ source.siox punctuation.terminator.siox
+>    await clk.rising(); await 1ns; assert!(tx == '0', "d4 = 0");
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^^^^^ source.siox
+#              ^^^^^^ source.siox entity.name.function.siox
+#                    ^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^^^^^ source.siox keyword.control.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^ source.siox keyword.other.unit.siox
+#                                 ^ source.siox punctuation.terminator.siox
+#                                  ^ source.siox
+#                                   ^^^^^^ source.siox entity.name.function.macro.siox
+#                                         ^ source.siox entity.name.function.macro.siox
+#                                          ^^^^ source.siox
+#                                              ^^ source.siox keyword.operator.comparison.siox
+#                                                ^ source.siox
+#                                                 ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                                  ^ source.siox string.quoted.single.char.siox
+#                                                   ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                                    ^ source.siox punctuation.separator.siox
+#                                                     ^ source.siox
+#                                                      ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                                       ^^^^^^ source.siox string.quoted.double.siox
+#                                                             ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                              ^ source.siox
+#                                                               ^ source.siox punctuation.terminator.siox
+>    await clk.rising(); await 1ns; assert!(tx == '1', "d5 = 1");
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^^^^^ source.siox
+#              ^^^^^^ source.siox entity.name.function.siox
+#                    ^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^^^^^ source.siox keyword.control.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^ source.siox keyword.other.unit.siox
+#                                 ^ source.siox punctuation.terminator.siox
+#                                  ^ source.siox
+#                                   ^^^^^^ source.siox entity.name.function.macro.siox
+#                                         ^ source.siox entity.name.function.macro.siox
+#                                          ^^^^ source.siox
+#                                              ^^ source.siox keyword.operator.comparison.siox
+#                                                ^ source.siox
+#                                                 ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                                  ^ source.siox string.quoted.single.char.siox
+#                                                   ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                                    ^ source.siox punctuation.separator.siox
+#                                                     ^ source.siox
+#                                                      ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                                       ^^^^^^ source.siox string.quoted.double.siox
+#                                                             ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                              ^ source.siox
+#                                                               ^ source.siox punctuation.terminator.siox
+>    await clk.rising(); await 1ns; assert!(tx == '0', "d6 = 0");
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^^^^^ source.siox
+#              ^^^^^^ source.siox entity.name.function.siox
+#                    ^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^^^^^ source.siox keyword.control.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^ source.siox keyword.other.unit.siox
+#                                 ^ source.siox punctuation.terminator.siox
+#                                  ^ source.siox
+#                                   ^^^^^^ source.siox entity.name.function.macro.siox
+#                                         ^ source.siox entity.name.function.macro.siox
+#                                          ^^^^ source.siox
+#                                              ^^ source.siox keyword.operator.comparison.siox
+#                                                ^ source.siox
+#                                                 ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                                  ^ source.siox string.quoted.single.char.siox
+#                                                   ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                                    ^ source.siox punctuation.separator.siox
+#                                                     ^ source.siox
+#                                                      ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                                       ^^^^^^ source.siox string.quoted.double.siox
+#                                                             ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                              ^ source.siox
+#                                                               ^ source.siox punctuation.terminator.siox
+>    await clk.rising(); await 1ns; assert!(tx == '1', "d7 = 1");
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^^^^^ source.siox
+#              ^^^^^^ source.siox entity.name.function.siox
+#                    ^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^^^^^ source.siox keyword.control.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^ source.siox keyword.other.unit.siox
+#                                 ^ source.siox punctuation.terminator.siox
+#                                  ^ source.siox
+#                                   ^^^^^^ source.siox entity.name.function.macro.siox
+#                                         ^ source.siox entity.name.function.macro.siox
+#                                          ^^^^ source.siox
+#                                              ^^ source.siox keyword.operator.comparison.siox
+#                                                ^ source.siox
+#                                                 ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                                  ^ source.siox string.quoted.single.char.siox
+#                                                   ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                                    ^ source.siox punctuation.separator.siox
+#                                                     ^ source.siox
+#                                                      ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                                       ^^^^^^ source.siox string.quoted.double.siox
+#                                                             ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                              ^ source.siox
+#                                                               ^ source.siox punctuation.terminator.siox
+>    assert!(busy == '1', "still busy through the last data bit");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^ source.siox
+#                 ^^ source.siox keyword.operator.comparison.siox
+#                   ^ source.siox
+#                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                     ^ source.siox string.quoted.single.char.siox
+#                      ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                       ^ source.siox punctuation.separator.siox
+#                        ^ source.siox
+#                         ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                              ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                               ^ source.siox
+#                                                                ^ source.siox punctuation.terminator.siox
+>
+>    await clk.rising(); await 1ns;
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^^^^^ source.siox
+#              ^^^^^^ source.siox entity.name.function.siox
+#                    ^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^^^^^ source.siox keyword.control.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^ source.siox keyword.other.unit.siox
+#                                 ^ source.siox punctuation.terminator.siox
+>    assert!(tx == '1', "the stop bit is high");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^ source.siox
+#               ^^ source.siox keyword.operator.comparison.siox
+#                 ^ source.siox
+#                  ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                   ^ source.siox string.quoted.single.char.siox
+#                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                     ^ source.siox punctuation.separator.siox
+#                      ^ source.siox
+#                       ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                        ^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                            ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                             ^ source.siox
+#                                              ^ source.siox punctuation.terminator.siox
+>    assert!(busy == '0', "and the machine is back in Idle");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^ source.siox
+#                 ^^ source.siox keyword.operator.comparison.siox
+#                   ^ source.siox
+#                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                     ^ source.siox string.quoted.single.char.siox
+#                      ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                       ^ source.siox punctuation.separator.siox
+#                        ^ source.siox
+#                         ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                         ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                          ^ source.siox
+#                                                           ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>
+>// The reset path: asserting `rst` mid-frame abandons the byte and returns the
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// line to idle, rather than finishing the transmission.
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>#[test]
+#^ source.siox meta.attribute.siox punctuation.definition.attribute.siox
+# ^ source.siox meta.attribute.siox punctuation.definition.attribute.begin.siox
+#  ^^^^ source.siox meta.attribute.siox entity.other.attribute-name.siox
+#      ^ source.siox meta.attribute.siox punctuation.definition.attribute.end.siox
+>entity UartResetTest {}
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^^^ source.siox entity.name.type.entity.siox
+#                    ^^^^ source.siox
+>impl UartResetTest {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                  ^ source.siox meta.impl.siox
+#                   ^^ source.siox
+>    let clk: Bit = '0';
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^ source.siox
+#             ^^^ source.siox entity.name.type.siox
+#                ^ source.siox
+#                 ^ source.siox keyword.operator.assignment.siox
+#                  ^ source.siox
+#                   ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                    ^ source.siox string.quoted.single.char.siox
+#                     ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                      ^ source.siox punctuation.terminator.siox
+>    let rst: Bit = '0';
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^ source.siox
+#             ^^^ source.siox entity.name.type.siox
+#                ^ source.siox
+#                 ^ source.siox keyword.operator.assignment.siox
+#                  ^ source.siox
+#                   ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                    ^ source.siox string.quoted.single.char.siox
+#                     ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                      ^ source.siox punctuation.terminator.siox
+>    let send: Bit = '0';
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^ source.siox
+#              ^^^ source.siox entity.name.type.siox
+#                 ^ source.siox
+#                  ^ source.siox keyword.operator.assignment.siox
+#                   ^ source.siox
+#                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                     ^ source.siox string.quoted.single.char.siox
+#                      ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                       ^ source.siox punctuation.terminator.siox
+>    let d: unsigned<8> = 0;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^ source.siox
+#           ^^^^^^^^ source.siox support.type.siox
+#                   ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                    ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                     ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                      ^ source.siox
+#                       ^ source.siox keyword.operator.assignment.siox
+#                        ^ source.siox
+#                         ^ source.siox constant.numeric.integer.siox
+#                          ^ source.siox punctuation.terminator.siox
+>    let tx: Logic;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^ source.siox
+#            ^^^^^ source.siox entity.name.type.siox
+#                 ^ source.siox punctuation.terminator.siox
+>    let busy: Bit;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^ source.siox
+#              ^^^ source.siox entity.name.type.siox
+#                 ^ source.siox punctuation.terminator.siox
+>    let u: Uart = { .clk = clk, .rst = rst, .send = send, .dataIn = d,
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^ source.siox
+#           ^^^^ source.siox entity.name.type.siox
+#               ^ source.siox
+#                ^ source.siox keyword.operator.assignment.siox
+#                 ^^^^^^^^ source.siox
+#                         ^ source.siox keyword.operator.assignment.siox
+#                          ^^^^ source.siox
+#                              ^ source.siox punctuation.separator.siox
+#                               ^^^^^^ source.siox
+#                                     ^ source.siox keyword.operator.assignment.siox
+#                                      ^^^^ source.siox
+#                                          ^ source.siox punctuation.separator.siox
+#                                           ^^^^^^^ source.siox
+#                                                  ^ source.siox keyword.operator.assignment.siox
+#                                                   ^^^^^ source.siox
+#                                                        ^ source.siox punctuation.separator.siox
+#                                                         ^^^^^^^^^ source.siox
+#                                                                  ^ source.siox keyword.operator.assignment.siox
+#                                                                   ^^ source.siox
+#                                                                     ^ source.siox punctuation.separator.siox
+>                    .tx = tx, .busy = busy };
+#^^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                        ^ source.siox keyword.operator.assignment.siox
+#                         ^^^ source.siox
+#                            ^ source.siox punctuation.separator.siox
+#                             ^^^^^^^ source.siox
+#                                    ^ source.siox keyword.operator.assignment.siox
+#                                     ^^^^^^^ source.siox
+#                                            ^ source.siox punctuation.terminator.siox
+>    clk = not clk after 5ns;
+#^^^^^^^^ source.siox
+#        ^ source.siox keyword.operator.assignment.siox
+#         ^ source.siox
+#          ^^^ source.siox keyword.operator.logical.siox
+#             ^^^^^ source.siox
+#                  ^^^^^ source.siox keyword.other.siox
+#                       ^ source.siox
+#                        ^ source.siox constant.numeric.integer.siox
+#                         ^^ source.siox keyword.other.unit.siox
+#                           ^ source.siox punctuation.terminator.siox
+>
+>    d = 165;
+#^^^^^^ source.siox
+#      ^ source.siox keyword.operator.assignment.siox
+#       ^ source.siox
+#        ^^^ source.siox constant.numeric.integer.siox
+#           ^ source.siox punctuation.terminator.siox
+>    send = '1';
+#^^^^^^^^^ source.siox
+#         ^ source.siox keyword.operator.assignment.siox
+#          ^ source.siox
+#           ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#            ^ source.siox string.quoted.single.char.siox
+#             ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#              ^ source.siox punctuation.terminator.siox
+>    await clk.rising(); await 1ns;     // load
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^^^^^ source.siox
+#              ^^^^^^ source.siox entity.name.function.siox
+#                    ^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^^^^^ source.siox keyword.control.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^ source.siox keyword.other.unit.siox
+#                                 ^ source.siox punctuation.terminator.siox
+#                                  ^^^^^ source.siox
+#                                       ^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#                                         ^^^^^ source.siox comment.line.double-slash.siox
+>    send = '0';
+#^^^^^^^^^ source.siox
+#         ^ source.siox keyword.operator.assignment.siox
+#          ^ source.siox
+#           ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#            ^ source.siox string.quoted.single.char.siox
+#             ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#              ^ source.siox punctuation.terminator.siox
+>    await clk.rising(); await 1ns;     // start bit
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^^^^^ source.siox
+#              ^^^^^^ source.siox entity.name.function.siox
+#                    ^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^^^^^ source.siox keyword.control.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^ source.siox keyword.other.unit.siox
+#                                 ^ source.siox punctuation.terminator.siox
+#                                  ^^^^^ source.siox
+#                                       ^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#                                         ^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>    assert!(tx == '0', "mid-frame, the start bit has gone out");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^ source.siox
+#               ^^ source.siox keyword.operator.comparison.siox
+#                 ^ source.siox
+#                  ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                   ^ source.siox string.quoted.single.char.siox
+#                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                     ^ source.siox punctuation.separator.siox
+#                      ^ source.siox
+#                       ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                             ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                              ^ source.siox
+#                                                               ^ source.siox punctuation.terminator.siox
+>    assert!(busy == '1', "and the machine is busy");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^ source.siox
+#                 ^^ source.siox keyword.operator.comparison.siox
+#                   ^ source.siox
+#                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                     ^ source.siox string.quoted.single.char.siox
+#                      ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                       ^ source.siox punctuation.separator.siox
+#                        ^ source.siox
+#                         ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                          ^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                 ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                  ^ source.siox
+#                                                   ^ source.siox punctuation.terminator.siox
+>
+>    // Reset while the frame is in flight.
+#^^^^ source.siox
+#    ^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>    rst = '1';
+#^^^^^^^^ source.siox
+#        ^ source.siox keyword.operator.assignment.siox
+#         ^ source.siox
+#          ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#           ^ source.siox string.quoted.single.char.siox
+#            ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#             ^ source.siox punctuation.terminator.siox
+>    await clk.rising(); await 1ns;
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^^^^^ source.siox
+#              ^^^^^^ source.siox entity.name.function.siox
+#                    ^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^^^^^ source.siox keyword.control.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^ source.siox keyword.other.unit.siox
+#                                 ^ source.siox punctuation.terminator.siox
+>    assert!(tx == '1', "reset returns the line to idle high");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^ source.siox
+#               ^^ source.siox keyword.operator.comparison.siox
+#                 ^ source.siox
+#                  ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                   ^ source.siox string.quoted.single.char.siox
+#                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                     ^ source.siox punctuation.separator.siox
+#                      ^ source.siox
+#                       ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                           ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                            ^ source.siox
+#                                                             ^ source.siox punctuation.terminator.siox
+>    assert!(busy == '0', "and the machine to Idle");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^ source.siox
+#                 ^^ source.siox keyword.operator.comparison.siox
+#                   ^ source.siox
+#                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                     ^ source.siox string.quoted.single.char.siox
+#                      ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                       ^ source.siox punctuation.separator.siox
+#                        ^ source.siox
+#                         ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                          ^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                 ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                  ^ source.siox
+#                                                   ^ source.siox punctuation.terminator.siox
+>
+>    // It stays there while reset is held, rather than resuming the byte.
+#^^^^ source.siox
+#    ^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>    await clk.rising(); await 1ns;
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^^^^^ source.siox
+#              ^^^^^^ source.siox entity.name.function.siox
+#                    ^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^^^^^ source.siox keyword.control.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^ source.siox keyword.other.unit.siox
+#                                 ^ source.siox punctuation.terminator.siox
+>    assert!(tx == '1', "and it stays idle while reset is held");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^ source.siox
+#               ^^ source.siox keyword.operator.comparison.siox
+#                 ^ source.siox
+#                  ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                   ^ source.siox string.quoted.single.char.siox
+#                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                     ^ source.siox punctuation.separator.siox
+#                      ^ source.siox
+#                       ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                             ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                              ^ source.siox
+#                                                               ^ source.siox punctuation.terminator.siox
+>    assert!(busy == '0', "with no state advance");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^ source.siox
+#                 ^^ source.siox keyword.operator.comparison.siox
+#                   ^ source.siox
+#                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                     ^ source.siox string.quoted.single.char.siox
+#                      ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                       ^ source.siox punctuation.separator.siox
+#                        ^ source.siox
+#                         ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                          ^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                               ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                ^ source.siox
+#                                                 ^ source.siox punctuation.terminator.siox
+>
+>    // Released and re-sent, the frame starts over from the start bit.
+#^^^^ source.siox
+#    ^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>    rst = '0';
+#^^^^^^^^ source.siox
+#        ^ source.siox keyword.operator.assignment.siox
+#         ^ source.siox
+#          ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#           ^ source.siox string.quoted.single.char.siox
+#            ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#             ^ source.siox punctuation.terminator.siox
+>    send = '1';
+#^^^^^^^^^ source.siox
+#         ^ source.siox keyword.operator.assignment.siox
+#          ^ source.siox
+#           ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#            ^ source.siox string.quoted.single.char.siox
+#             ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#              ^ source.siox punctuation.terminator.siox
+>    await clk.rising(); await 1ns;
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^^^^^ source.siox
+#              ^^^^^^ source.siox entity.name.function.siox
+#                    ^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^^^^^ source.siox keyword.control.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^ source.siox keyword.other.unit.siox
+#                                 ^ source.siox punctuation.terminator.siox
+>    send = '0';
+#^^^^^^^^^ source.siox
+#         ^ source.siox keyword.operator.assignment.siox
+#          ^ source.siox
+#           ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#            ^ source.siox string.quoted.single.char.siox
+#             ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#              ^ source.siox punctuation.terminator.siox
+>    await clk.rising(); await 1ns;
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^^^^^ source.siox
+#              ^^^^^^ source.siox entity.name.function.siox
+#                    ^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^^^^^ source.siox keyword.control.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^ source.siox keyword.other.unit.siox
+#                                 ^ source.siox punctuation.terminator.siox
+>    assert!(tx == '0', "a new frame begins with its own start bit");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^ source.siox
+#               ^^ source.siox keyword.operator.comparison.siox
+#                 ^ source.siox
+#                  ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                   ^ source.siox string.quoted.single.char.siox
+#                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                     ^ source.siox punctuation.separator.siox
+#                      ^ source.siox
+#                       ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                 ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                  ^ source.siox
+#                                                                   ^ source.siox punctuation.terminator.siox
+>    await clk.rising(); await 1ns;
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^^^^^ source.siox
+#              ^^^^^^ source.siox entity.name.function.siox
+#                    ^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^^^^^ source.siox keyword.control.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^^ source.siox keyword.other.unit.siox
+#                                 ^ source.siox punctuation.terminator.siox
+>    assert!(tx == '1', "and d0 of the byte again");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^ source.siox
+#               ^^ source.siox keyword.operator.comparison.siox
+#                 ^ source.siox
+#                  ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                   ^ source.siox string.quoted.single.char.siox
+#                    ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                     ^ source.siox punctuation.separator.siox
+#                      ^ source.siox
+#                       ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                        ^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                 ^ source.siox
+#                                                  ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>

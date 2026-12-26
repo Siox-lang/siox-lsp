@@ -1,0 +1,562 @@
+>module examples::labelled_generate_test;
+#^^^^^^ source.siox storage.type.module.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox entity.name.namespace.siox
+#                                       ^ source.siox punctuation.terminator.siox
+>
+>// VHDL-style generate labels. A labelled structural `for` is a hierarchy
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// scope with one child per iteration (`c.stages[0].s`); a labelled `if` is
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// one scope filled by whichever branch is taken (`c.debug_tap.tap`). The
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// waveform nests those scopes. An unlabelled loop next to them keeps the flat
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// `x_0` names, and a hand-written `s_0` no longer collides with the scoped
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// `stages[0].s`.
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>
+>entity Stage { i: unsigned<8> in, o: unsigned<8> out }
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^^ source.siox entity.name.type.entity.siox
+#            ^^^^^^ source.siox
+#                  ^^^^^^^^ source.siox support.type.siox
+#                          ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                           ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                            ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                             ^ source.siox
+#                              ^^ source.siox storage.modifier.direction.siox
+#                                ^ source.siox punctuation.separator.siox
+#                                 ^^^^ source.siox
+#                                     ^^^^^^^^ source.siox support.type.siox
+#                                             ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                                              ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                                               ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                                                ^ source.siox
+#                                                 ^^^ source.siox storage.modifier.direction.siox
+#                                                    ^^^ source.siox
+>impl Stage { o = i + 1; }
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#          ^ source.siox meta.impl.siox
+#           ^^^^ source.siox
+#               ^ source.siox keyword.operator.assignment.siox
+#                ^^^ source.siox
+#                   ^ source.siox keyword.operator.arithmetic.siox
+#                    ^ source.siox
+#                     ^ source.siox constant.numeric.integer.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^^^ source.siox
+>
+>entity Probe { i: unsigned<8> in, o: unsigned<8> out }
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^^ source.siox entity.name.type.entity.siox
+#            ^^^^^^ source.siox
+#                  ^^^^^^^^ source.siox support.type.siox
+#                          ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                           ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                            ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                             ^ source.siox
+#                              ^^ source.siox storage.modifier.direction.siox
+#                                ^ source.siox punctuation.separator.siox
+#                                 ^^^^ source.siox
+#                                     ^^^^^^^^ source.siox support.type.siox
+#                                             ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                                              ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                                               ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                                                ^ source.siox
+#                                                 ^^^ source.siox storage.modifier.direction.siox
+#                                                    ^^^ source.siox
+>impl Probe { o = i + 100; }
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#          ^ source.siox meta.impl.siox
+#           ^^^^ source.siox
+#               ^ source.siox keyword.operator.assignment.siox
+#                ^^^ source.siox
+#                   ^ source.siox keyword.operator.arithmetic.siox
+#                    ^ source.siox
+#                     ^^^ source.siox constant.numeric.integer.siox
+#                        ^ source.siox punctuation.terminator.siox
+#                         ^^^ source.siox
+>
+>entity Chain<DEBUG: integer> {
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^^ source.siox entity.name.type.entity.siox
+#            ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#             ^^^^^ source.siox meta.generic.siox constant.other.caps.siox
+#                  ^^ source.siox meta.generic.siox
+#                    ^^^^^^^ source.siox meta.generic.siox support.type.siox
+#                           ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                            ^^^ source.siox
+>    a: unsigned<8> in,
+#^^^^^^^ source.siox
+#       ^^^^^^^^ source.siox support.type.siox
+#               ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                 ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                  ^ source.siox
+#                   ^^ source.siox storage.modifier.direction.siox
+#                     ^ source.siox punctuation.separator.siox
+>    y: unsigned<8> out,
+#^^^^^^^ source.siox
+#       ^^^^^^^^ source.siox support.type.siox
+#               ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                 ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                  ^ source.siox
+#                   ^^^ source.siox storage.modifier.direction.siox
+#                      ^ source.siox punctuation.separator.siox
+>    z: unsigned<8> out,
+#^^^^^^^ source.siox
+#       ^^^^^^^^ source.siox support.type.siox
+#               ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                 ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                  ^ source.siox
+#                   ^^^ source.siox storage.modifier.direction.siox
+#                      ^ source.siox punctuation.separator.siox
+>    side: unsigned<8> out,
+#^^^^^^^^^^ source.siox
+#          ^^^^^^^^ source.siox support.type.siox
+#                  ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                   ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                    ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                     ^ source.siox
+#                      ^^^ source.siox storage.modifier.direction.siox
+#                         ^ source.siox punctuation.separator.siox
+>}
+#^^ source.siox
+>impl<DEBUG: integer> Chain<DEBUG> {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#     ^^^^^ source.siox meta.impl.siox meta.generic.siox constant.other.caps.siox
+#          ^^ source.siox meta.impl.siox meta.generic.siox
+#            ^^^^^^^ source.siox meta.impl.siox meta.generic.siox support.type.siox
+#                   ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                    ^ source.siox meta.impl.siox
+#                     ^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                          ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                           ^^^^^ source.siox meta.impl.siox meta.generic.siox constant.other.caps.siox
+#                                ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                                 ^ source.siox meta.impl.siox
+#                                  ^^ source.siox
+>    let w: [unsigned<8>; 0..3];
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^ source.siox
+#            ^^^^^^^^ source.siox support.type.siox
+#                    ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                     ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                      ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                       ^ source.siox punctuation.terminator.siox
+#                        ^ source.siox
+#                         ^ source.siox constant.numeric.integer.siox
+#                          ^^ source.siox keyword.operator.range.siox
+#                            ^ source.siox constant.numeric.integer.siox
+#                             ^ source.siox
+#                              ^ source.siox punctuation.terminator.siox
+>    w[0] = a;
+#^^^^^^ source.siox
+#      ^ source.siox constant.numeric.integer.siox
+#       ^^ source.siox
+#         ^ source.siox keyword.operator.assignment.siox
+#          ^^ source.siox
+#            ^ source.siox punctuation.terminator.siox
+>    stages: for k in 0..2 {
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.label.siox
+#          ^ source.siox punctuation.separator.label.siox
+#           ^ source.siox
+#            ^^^ source.siox keyword.control.siox
+#               ^^^ source.siox
+#                  ^^ source.siox keyword.control.siox
+#                    ^ source.siox
+#                     ^ source.siox constant.numeric.integer.siox
+#                      ^^ source.siox keyword.operator.range.siox
+#                        ^ source.siox constant.numeric.integer.siox
+#                         ^^^ source.siox
+>        let s: Stage = { .i = w[k], .o = w[k + 1] };
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^ source.siox
+#               ^^^^^ source.siox entity.name.type.siox
+#                    ^ source.siox
+#                     ^ source.siox keyword.operator.assignment.siox
+#                      ^^^^^^ source.siox
+#                            ^ source.siox keyword.operator.assignment.siox
+#                             ^^^^^ source.siox
+#                                  ^ source.siox punctuation.separator.siox
+#                                   ^^^^ source.siox
+#                                       ^ source.siox keyword.operator.assignment.siox
+#                                        ^^^^^ source.siox
+#                                             ^ source.siox keyword.operator.arithmetic.siox
+#                                              ^ source.siox
+#                                               ^ source.siox constant.numeric.integer.siox
+#                                                ^^^ source.siox
+#                                                   ^ source.siox punctuation.terminator.siox
+>    }
+#^^^^^^ source.siox
+>    debug_tap: if DEBUG == 1 {
+#^^^^ source.siox
+#    ^^^^^^^^^ source.siox entity.name.label.siox
+#             ^ source.siox punctuation.separator.label.siox
+#              ^ source.siox
+#               ^^ source.siox keyword.control.siox
+#                 ^ source.siox
+#                  ^^^^^ source.siox constant.other.caps.siox
+#                       ^ source.siox
+#                        ^^ source.siox keyword.operator.comparison.siox
+#                          ^ source.siox
+#                           ^ source.siox constant.numeric.integer.siox
+#                            ^^^ source.siox
+>        let tap: Probe = { .i = w[3], .o = z };
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^^^ source.siox
+#                 ^^^^^ source.siox entity.name.type.siox
+#                      ^ source.siox
+#                       ^ source.siox keyword.operator.assignment.siox
+#                        ^^^^^^ source.siox
+#                              ^ source.siox keyword.operator.assignment.siox
+#                               ^^^ source.siox
+#                                  ^ source.siox constant.numeric.integer.siox
+#                                   ^ source.siox
+#                                    ^ source.siox punctuation.separator.siox
+#                                     ^^^^ source.siox
+#                                         ^ source.siox keyword.operator.assignment.siox
+#                                          ^^^^ source.siox
+#                                              ^ source.siox punctuation.terminator.siox
+>    } else {
+#^^^^^^ source.siox
+#      ^^^^ source.siox keyword.control.siox
+#          ^^^ source.siox
+>        let tap: Stage = { .i = w[3], .o = z };
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^^^ source.siox
+#                 ^^^^^ source.siox entity.name.type.siox
+#                      ^ source.siox
+#                       ^ source.siox keyword.operator.assignment.siox
+#                        ^^^^^^ source.siox
+#                              ^ source.siox keyword.operator.assignment.siox
+#                               ^^^ source.siox
+#                                  ^ source.siox constant.numeric.integer.siox
+#                                   ^ source.siox
+#                                    ^ source.siox punctuation.separator.siox
+#                                     ^^^^ source.siox
+#                                         ^ source.siox keyword.operator.assignment.siox
+#                                          ^^^^ source.siox
+#                                              ^ source.siox punctuation.terminator.siox
+>    }
+#^^^^^^ source.siox
+>    y = w[3];
+#^^^^^^ source.siox
+#      ^ source.siox keyword.operator.assignment.siox
+#       ^^^ source.siox
+#          ^ source.siox constant.numeric.integer.siox
+#           ^ source.siox
+#            ^ source.siox punctuation.terminator.siox
+>
+>    let v: [unsigned<8>; 0..1];
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^ source.siox
+#            ^^^^^^^^ source.siox support.type.siox
+#                    ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                     ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                      ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                       ^ source.siox punctuation.terminator.siox
+#                        ^ source.siox
+#                         ^ source.siox constant.numeric.integer.siox
+#                          ^^ source.siox keyword.operator.range.siox
+#                            ^ source.siox constant.numeric.integer.siox
+#                             ^ source.siox
+#                              ^ source.siox punctuation.terminator.siox
+>    v[0] = a;
+#^^^^^^ source.siox
+#      ^ source.siox constant.numeric.integer.siox
+#       ^^ source.siox
+#         ^ source.siox keyword.operator.assignment.siox
+#          ^^ source.siox
+#            ^ source.siox punctuation.terminator.siox
+>    for k in 0..0 {
+#^^^^ source.siox
+#    ^^^ source.siox keyword.control.siox
+#       ^^^ source.siox
+#          ^^ source.siox keyword.control.siox
+#            ^ source.siox
+#             ^ source.siox constant.numeric.integer.siox
+#              ^^ source.siox keyword.operator.range.siox
+#                ^ source.siox constant.numeric.integer.siox
+#                 ^^^ source.siox
+>        let x: Stage = { .i = v[k], .o = v[k + 1] };
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^ source.siox
+#               ^^^^^ source.siox entity.name.type.siox
+#                    ^ source.siox
+#                     ^ source.siox keyword.operator.assignment.siox
+#                      ^^^^^^ source.siox
+#                            ^ source.siox keyword.operator.assignment.siox
+#                             ^^^^^ source.siox
+#                                  ^ source.siox punctuation.separator.siox
+#                                   ^^^^ source.siox
+#                                       ^ source.siox keyword.operator.assignment.siox
+#                                        ^^^^^ source.siox
+#                                             ^ source.siox keyword.operator.arithmetic.siox
+#                                              ^ source.siox
+#                                               ^ source.siox constant.numeric.integer.siox
+#                                                ^^^ source.siox
+#                                                   ^ source.siox punctuation.terminator.siox
+>    }
+#^^^^^^ source.siox
+>    let s_0: Stage = { .i = v[1], .o = side };
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^ source.siox
+#             ^^^^^ source.siox entity.name.type.siox
+#                  ^ source.siox
+#                   ^ source.siox keyword.operator.assignment.siox
+#                    ^^^^^^ source.siox
+#                          ^ source.siox keyword.operator.assignment.siox
+#                           ^^^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^ source.siox
+#                                ^ source.siox punctuation.separator.siox
+#                                 ^^^^ source.siox
+#                                     ^ source.siox keyword.operator.assignment.siox
+#                                      ^^^^^^^ source.siox
+#                                             ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>
+>#[test]
+#^ source.siox meta.attribute.siox punctuation.definition.attribute.siox
+# ^ source.siox meta.attribute.siox punctuation.definition.attribute.begin.siox
+#  ^^^^ source.siox meta.attribute.siox entity.other.attribute-name.siox
+#      ^ source.siox meta.attribute.siox punctuation.definition.attribute.end.siox
+>entity LabelledGenerateTest {}
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^^^^^^^^^^ source.siox entity.name.type.entity.siox
+#                           ^^^^ source.siox
+>impl LabelledGenerateTest {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^^^^^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                         ^ source.siox meta.impl.siox
+#                          ^^ source.siox
+>    let a: unsigned<8>;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^ source.siox
+#           ^^^^^^^^ source.siox support.type.siox
+#                   ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                    ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                     ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                      ^ source.siox punctuation.terminator.siox
+>    let y: unsigned<8>;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^ source.siox
+#           ^^^^^^^^ source.siox support.type.siox
+#                   ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                    ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                     ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                      ^ source.siox punctuation.terminator.siox
+>    let z: unsigned<8>;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^ source.siox
+#           ^^^^^^^^ source.siox support.type.siox
+#                   ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                    ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                     ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                      ^ source.siox punctuation.terminator.siox
+>    let side: unsigned<8>;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^ source.siox
+#              ^^^^^^^^ source.siox support.type.siox
+#                      ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                       ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                        ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                         ^ source.siox punctuation.terminator.siox
+>    let zoff: unsigned<8>;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^ source.siox
+#              ^^^^^^^^ source.siox support.type.siox
+#                      ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                       ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                        ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                         ^ source.siox punctuation.terminator.siox
+>    let yoff: unsigned<8>;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^ source.siox
+#              ^^^^^^^^ source.siox support.type.siox
+#                      ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                       ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                        ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                         ^ source.siox punctuation.terminator.siox
+>    let sideoff: unsigned<8>;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^ source.siox
+#                 ^^^^^^^^ source.siox support.type.siox
+#                         ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                          ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                           ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                            ^ source.siox punctuation.terminator.siox
+>    let on: Chain<1> = { .a = a, .y = y, .z = z, .side = side };
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^ source.siox
+#            ^^^^^ source.siox entity.name.type.siox
+#                 ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                  ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                   ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                    ^ source.siox
+#                     ^ source.siox keyword.operator.assignment.siox
+#                      ^^^^^^ source.siox
+#                            ^ source.siox keyword.operator.assignment.siox
+#                             ^^ source.siox
+#                               ^ source.siox punctuation.separator.siox
+#                                ^^^^ source.siox
+#                                    ^ source.siox keyword.operator.assignment.siox
+#                                     ^^ source.siox
+#                                       ^ source.siox punctuation.separator.siox
+#                                        ^^^^ source.siox
+#                                            ^ source.siox keyword.operator.assignment.siox
+#                                             ^^ source.siox
+#                                               ^ source.siox punctuation.separator.siox
+#                                                ^^^^^^^ source.siox
+#                                                       ^ source.siox keyword.operator.assignment.siox
+#                                                        ^^^^^^^ source.siox
+#                                                               ^ source.siox punctuation.terminator.siox
+>    let off: Chain<0> = { .a = a, .y = yoff, .z = zoff, .side = sideoff };
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^ source.siox
+#             ^^^^^ source.siox entity.name.type.siox
+#                  ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                   ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                    ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                     ^ source.siox
+#                      ^ source.siox keyword.operator.assignment.siox
+#                       ^^^^^^ source.siox
+#                             ^ source.siox keyword.operator.assignment.siox
+#                              ^^ source.siox
+#                                ^ source.siox punctuation.separator.siox
+#                                 ^^^^ source.siox
+#                                     ^ source.siox keyword.operator.assignment.siox
+#                                      ^^^^^ source.siox
+#                                           ^ source.siox punctuation.separator.siox
+#                                            ^^^^ source.siox
+#                                                ^ source.siox keyword.operator.assignment.siox
+#                                                 ^^^^^ source.siox
+#                                                      ^ source.siox punctuation.separator.siox
+#                                                       ^^^^^^^ source.siox
+#                                                              ^ source.siox keyword.operator.assignment.siox
+#                                                               ^^^^^^^^^^ source.siox
+#                                                                         ^ source.siox punctuation.terminator.siox
+>
+>    run: process {
+#^^^^ source.siox
+#    ^^^ source.siox entity.name.label.siox
+#       ^ source.siox punctuation.separator.label.siox
+#        ^ source.siox
+#         ^^^^^^^ source.siox storage.type.siox
+#                ^^^ source.siox
+>        a = 5;
+#^^^^^^^^^^ source.siox
+#          ^ source.siox keyword.operator.assignment.siox
+#           ^ source.siox
+#            ^ source.siox constant.numeric.integer.siox
+#             ^ source.siox punctuation.terminator.siox
+>        await 1ns;
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox keyword.control.siox
+#             ^ source.siox
+#              ^ source.siox constant.numeric.integer.siox
+#               ^^ source.siox keyword.other.unit.siox
+#                 ^ source.siox punctuation.terminator.siox
+>        assert!(y == 8, "three labelled stages add three");
+#^^^^^^^^ source.siox
+#        ^^^^^^ source.siox entity.name.function.macro.siox
+#              ^ source.siox entity.name.function.macro.siox
+#               ^^^ source.siox
+#                  ^^ source.siox keyword.operator.comparison.siox
+#                    ^ source.siox
+#                     ^ source.siox constant.numeric.integer.siox
+#                      ^ source.siox punctuation.separator.siox
+#                       ^ source.siox
+#                        ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                        ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                         ^ source.siox
+#                                                          ^ source.siox punctuation.terminator.siox
+>        assert!(z == 108, "DEBUG = 1 builds the probe branch");
+#^^^^^^^^ source.siox
+#        ^^^^^^ source.siox entity.name.function.macro.siox
+#              ^ source.siox entity.name.function.macro.siox
+#               ^^^ source.siox
+#                  ^^ source.siox keyword.operator.comparison.siox
+#                    ^ source.siox
+#                     ^^^ source.siox constant.numeric.integer.siox
+#                        ^ source.siox punctuation.separator.siox
+#                         ^ source.siox
+#                          ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                            ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                             ^ source.siox
+#                                                              ^ source.siox punctuation.terminator.siox
+>        assert!(zoff == 9, "DEBUG = 0 builds the stage branch in the same scope");
+#^^^^^^^^ source.siox
+#        ^^^^^^ source.siox entity.name.function.macro.siox
+#              ^ source.siox entity.name.function.macro.siox
+#               ^^^^^^ source.siox
+#                     ^^ source.siox keyword.operator.comparison.siox
+#                       ^ source.siox
+#                        ^ source.siox constant.numeric.integer.siox
+#                         ^ source.siox punctuation.separator.siox
+#                          ^ source.siox
+#                           ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                               ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                                ^ source.siox
+#                                                                                 ^ source.siox punctuation.terminator.siox
+>        assert!(side == 7, "the flat loop and the plain `s_0` both exist");
+#^^^^^^^^ source.siox
+#        ^^^^^^ source.siox entity.name.function.macro.siox
+#              ^ source.siox entity.name.function.macro.siox
+#               ^^^^^^ source.siox
+#                     ^^ source.siox keyword.operator.comparison.siox
+#                       ^ source.siox
+#                        ^ source.siox constant.numeric.integer.siox
+#                         ^ source.siox punctuation.separator.siox
+#                          ^ source.siox
+#                           ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                        ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                         ^ source.siox
+#                                                                          ^ source.siox punctuation.terminator.siox
+>    }
+#^^^^^^ source.siox
+>}
+#^^ source.siox
+>

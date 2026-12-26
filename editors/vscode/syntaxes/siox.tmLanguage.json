@@ -1,0 +1,361 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "siox",
+  "scopeName": "source.siox",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#directive" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#declarations" },
+    { "include": "#labels" },
+    { "include": "#macros" },
+    { "include": "#keywords" },
+    { "include": "#types" },
+    { "include": "#paths" },
+    { "include": "#calls" },
+    { "include": "#generics" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.siox",
+          "begin": "//",
+          "beginCaptures": { "0": { "name": "punctuation.definition.comment.siox" } },
+          "end": "$"
+        },
+        { "include": "#block-comment" }
+      ]
+    },
+    "block-comment": {
+      "name": "comment.block.siox",
+      "begin": "/\\*",
+      "beginCaptures": { "0": { "name": "punctuation.definition.comment.begin.siox" } },
+      "end": "\\*/",
+      "endCaptures": { "0": { "name": "punctuation.definition.comment.end.siox" } },
+      "patterns": [{ "include": "#block-comment" }]
+    },
+    "directive": {
+      "name": "meta.attribute.siox",
+      "begin": "(#!?)(\\[)",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.attribute.siox" },
+        "2": { "name": "punctuation.definition.attribute.begin.siox" }
+      },
+      "end": "\\]",
+      "endCaptures": { "0": { "name": "punctuation.definition.attribute.end.siox" } },
+      "patterns": [
+        {
+          "match": "\\G\\s*([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": { "1": { "name": "entity.other.attribute-name.siox" } }
+        },
+        { "include": "#comments" },
+        { "include": "#strings" },
+        { "include": "#numbers" }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "comment": "A one-letter radix prefix glued to a string: x\"AB_CD\", o\"17\".",
+          "match": "\\b[A-Za-z](?=\")",
+          "name": "storage.type.string.siox"
+        },
+        {
+          "name": "string.quoted.double.siox",
+          "begin": "\"",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.siox" } },
+          "end": "\"|$",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.siox" } },
+          "patterns": [
+            { "match": "\\\\.", "name": "constant.character.escape.siox" },
+            { "match": "\\{\\{|\\}\\}", "name": "constant.character.escape.siox" },
+            {
+              "match": "\\{[A-Za-z0-9_]*(?::[^{}\"]*)?\\}",
+              "name": "constant.other.placeholder.siox"
+            }
+          ]
+        },
+        {
+          "comment": "Exactly one character or one escape between quotes, as the lexer has it.",
+          "match": "(')(?:[^'\\\\\\n]|(\\\\.))(')",
+          "name": "string.quoted.single.char.siox",
+          "captures": {
+            "1": { "name": "punctuation.definition.string.begin.siox" },
+            "2": { "name": "constant.character.escape.siox" },
+            "3": { "name": "punctuation.definition.string.end.siox" }
+          }
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "match": "\\b0[xX][0-9a-fA-F]+(?:_[0-9a-fA-F]+)*",
+          "name": "constant.numeric.hex.siox"
+        },
+        {
+          "match": "\\b0[bB][01]+(?:_[01]+)*",
+          "name": "constant.numeric.binary.siox"
+        },
+        {
+          "match": "\\b(\\d+(?:_\\d+)*\\.\\d+(?:_\\d+)*)([A-Za-z_][A-Za-z0-9_]*)?",
+          "captures": {
+            "1": { "name": "constant.numeric.float.siox" },
+            "2": { "name": "keyword.other.unit.siox" }
+          }
+        },
+        {
+          "match": "\\b(\\d+(?:_\\d+)*)([A-Za-z_][A-Za-z0-9_]*)?",
+          "captures": {
+            "1": { "name": "constant.numeric.integer.siox" },
+            "2": { "name": "keyword.other.unit.siox" }
+          }
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "\\b(module)\\s+([A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*)",
+          "captures": {
+            "1": { "name": "storage.type.module.siox" },
+            "2": { "name": "entity.name.namespace.siox" }
+          }
+        },
+        {
+          "name": "meta.import.siox",
+          "begin": "\\b(use|using)\\b",
+          "beginCaptures": { "1": { "name": "keyword.other.import.siox" } },
+          "end": ";",
+          "endCaptures": { "0": { "name": "punctuation.terminator.siox" } },
+          "patterns": [
+            { "include": "#comments" },
+            {
+              "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*::)",
+              "name": "entity.name.namespace.siox"
+            },
+            { "include": "#keywords" },
+            { "include": "#types" },
+            { "include": "#operators" }
+          ]
+        },
+        {
+          "match": "\\b(entity)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.entity.siox" },
+            "2": { "name": "entity.name.type.entity.siox" }
+          }
+        },
+        {
+          "match": "\\b(struct)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.struct.siox" },
+            "2": { "name": "entity.name.type.struct.siox" }
+          }
+        },
+        {
+          "match": "\\b(enum)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.enum.siox" },
+            "2": { "name": "entity.name.type.enum.siox" }
+          }
+        },
+        {
+          "match": "\\b(trait)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.trait.siox" },
+            "2": { "name": "entity.name.type.trait.siox" }
+          }
+        },
+        {
+          "match": "\\b(type)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.alias.siox" },
+            "2": { "name": "entity.name.type.alias.siox" }
+          }
+        },
+        {
+          "match": "\\b(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.function.siox" },
+            "2": { "name": "entity.name.function.siox" }
+          }
+        },
+        {
+          "match": "\\b(macro)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.macro.siox" },
+            "2": { "name": "entity.name.function.macro.siox" }
+          }
+        },
+        {
+          "match": "\\b(const)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.const.siox" },
+            "2": { "name": "variable.other.constant.siox" }
+          }
+        },
+        {
+          "comment": "`impl Trait<A> for Type View {`: here `for` is not a loop.",
+          "name": "meta.impl.siox",
+          "begin": "\\b(impl)\\b",
+          "beginCaptures": { "1": { "name": "storage.type.impl.siox" } },
+          "end": "(?=[{;])",
+          "patterns": [
+            { "match": "\\bfor\\b", "name": "keyword.other.for.siox" },
+            { "include": "$self" }
+          ]
+        },
+        {
+          "comment": "`view Sink for Stream { valid in, ready out }`.",
+          "name": "meta.view.siox",
+          "begin": "\\b(view)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "beginCaptures": {
+            "1": { "name": "storage.type.view.siox" },
+            "2": { "name": "entity.name.type.view.siox" }
+          },
+          "end": "(?=[{;])",
+          "patterns": [
+            { "match": "\\bfor\\b", "name": "keyword.other.for.siox" },
+            { "include": "$self" }
+          ]
+        },
+        {
+          "comment": "Metadata: `attr keep: Bool for let = false;`, `attr keep for probe = true;`.",
+          "name": "meta.attr.siox",
+          "begin": "\\b(attr)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "beginCaptures": {
+            "1": { "name": "storage.type.attr.siox" },
+            "2": { "name": "entity.other.attribute-name.siox" }
+          },
+          "end": "(?=[=;])",
+          "patterns": [
+            { "match": "\\bfor\\b", "name": "keyword.other.for.siox" },
+            { "include": "$self" }
+          ]
+        }
+      ]
+    },
+    "labels": {
+      "comment": "VHDL-style labels: `update: process {`, `stages: for k in 0..2 {`, `tap: if DEBUG {`, `core: {`.",
+      "match": "(?:^|(?<=[{};]))\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)\\s*(?=(?:process|for|if)\\b|\\{)",
+      "captures": {
+        "1": { "name": "entity.name.label.siox" },
+        "2": { "name": "punctuation.separator.label.siox" }
+      }
+    },
+    "macros": {
+      "patterns": [
+        {
+          "match": "(\\$[A-Za-z_][A-Za-z0-9_]*)(?:\\s*(:)\\s*(expr|ident|type|path|stmt|item|tokens)\\b)?",
+          "captures": {
+            "1": { "name": "variable.other.metavariable.siox" },
+            "3": { "name": "storage.type.metavariable.siox" }
+          }
+        },
+        {
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)(!)(?!=)",
+          "captures": {
+            "1": { "name": "entity.name.function.macro.siox" },
+            "2": { "name": "entity.name.function.macro.siox" }
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "match": "\\b(if|else|match|for|while|return|await)\\b",
+          "name": "keyword.control.siox"
+        },
+        {
+          "comment": "A port or view direction ends its member; `in` elsewhere belongs to `for`.",
+          "match": "\\b(in|out|inout)\\b(?=\\s*(?:[,})]|$|//|/\\*))",
+          "name": "storage.modifier.direction.siox"
+        },
+        { "match": "\\bin\\b", "name": "keyword.control.siox" },
+        { "match": "\\b(out|inout)\\b", "name": "storage.modifier.direction.siox" },
+        {
+          "match": "\\b(entity|impl|struct|view|enum|trait|fn|macro|process|module|type|let|const|attr)\\b",
+          "name": "storage.type.siox"
+        },
+        { "match": "\\b(pub|static|extern)\\b", "name": "storage.modifier.siox" },
+        { "match": "\\b(use|using|where|after)\\b", "name": "keyword.other.siox" },
+        { "match": "\\bself\\b", "name": "variable.language.self.siox" },
+        { "match": "\\bsuper\\b", "name": "variable.language.super.siox" },
+        {
+          "comment": "`and`, `or`, `not` are the language's; the rest are std's operator words.",
+          "match": "\\b(and|or|not|xor|nand|nor|xnor)\\b",
+          "name": "keyword.operator.logical.siox"
+        },
+        { "match": "\\b(true|false)\\b", "name": "constant.language.boolean.siox" }
+      ]
+    },
+    "paths": {
+      "patterns": [
+        {
+          "comment": "System attribute reads: `clk::event`, `q::old`, `x::length`.",
+          "match": "(::)(event|old|length|high|low|left|right|ascending)\\b(?!::|\\(|<)",
+          "captures": {
+            "1": { "name": "keyword.operator.namespace.siox" },
+            "2": { "name": "support.variable.attribute.siox" }
+          }
+        },
+        {
+          "comment": "A module qualifier: followed by a type, a call, a macro or a longer path. `x::keep` stays a value.",
+          "match": "\\b[a-z_][A-Za-z0-9_]*(?=::(?:[A-Z]|[a-z_][A-Za-z0-9_]*(?:::|\\(|<|!)))",
+          "name": "entity.name.namespace.siox"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "comment": "The kernel's lower-case types and std's lower-case vector and number families.",
+          "match": "\\b(integer|natural|real|string|unsigned|signed|ufixed|sfixed|float|time|frequency)\\b",
+          "name": "support.type.siox"
+        },
+        { "match": "\\b[A-Z][A-Z0-9_]+\\b", "name": "constant.other.caps.siox" },
+        { "match": "\\b[A-Z][A-Za-z0-9_]*\\b", "name": "entity.name.type.siox" }
+      ]
+    },
+    "calls": {
+      "match": "\\b[a-z_][A-Za-z0-9_]*(?=\\()",
+      "name": "entity.name.function.siox"
+    },
+    "generics": {
+      "comment": "`unsigned<8>`, `Reg<W: integer>`: a `<` glued to a name. A comparison written `a<b` ends at the next `>`, `;` or brace.",
+      "name": "meta.generic.siox",
+      "begin": "(?<=[A-Za-z0-9_])<(?![<=])",
+      "beginCaptures": { "0": { "name": "punctuation.definition.generic.begin.siox" } },
+      "end": "(>)|(?=[;{}])",
+      "endCaptures": { "1": { "name": "punctuation.definition.generic.end.siox" } },
+      "patterns": [{ "include": "$self" }]
+    },
+    "operators": {
+      "patterns": [
+        { "match": "->", "name": "keyword.operator.arrow.skinny.siox" },
+        { "match": "=>", "name": "keyword.operator.arrow.fat.siox" },
+        { "match": "::", "name": "keyword.operator.namespace.siox" },
+        { "match": "\\.\\.", "name": "keyword.operator.range.siox" },
+        { "match": "(?:[+\\-*/%&|])=", "name": "keyword.operator.assignment.compound.siox" },
+        { "match": "==|!=|<=|>=", "name": "keyword.operator.comparison.siox" },
+        { "match": "<<|>>", "name": "keyword.operator.shift.siox" },
+        { "match": "=", "name": "keyword.operator.assignment.siox" },
+        {
+          "comment": "A run of `% ^ ~ ? \\`` is a custom operator; `%` alone is the remainder.",
+          "match": "%[%^~?`]+|[\\^~?`][%^~?`]*",
+          "name": "keyword.operator.custom.siox"
+        },
+        { "match": "[+\\-*/%]", "name": "keyword.operator.arithmetic.siox" },
+        { "match": "[&|!]", "name": "keyword.operator.logical.siox" },
+        { "match": "[<>]", "name": "keyword.operator.comparison.siox" },
+        { "match": ";", "name": "punctuation.terminator.siox" },
+        { "match": ",", "name": "punctuation.separator.siox" }
+      ]
+    }
+  }
+}

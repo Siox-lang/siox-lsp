@@ -1,0 +1,287 @@
+>module numeric_literal_syntax_test;
+#^^^^^^ source.siox storage.type.module.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox entity.name.namespace.siox
+#                                  ^ source.siox punctuation.terminator.siox
+>
+>const WIDTH: integer = 1_28;
+#^^^^^ source.siox storage.type.const.siox
+#     ^ source.siox
+#      ^^^^^ source.siox variable.other.constant.siox
+#           ^^ source.siox
+#             ^^^^^^^ source.siox support.type.siox
+#                    ^ source.siox
+#                     ^ source.siox keyword.operator.assignment.siox
+#                      ^ source.siox
+#                       ^^^^ source.siox constant.numeric.integer.siox
+#                           ^ source.siox punctuation.terminator.siox
+>const LEFT: integer = 0x3;
+#^^^^^ source.siox storage.type.const.siox
+#     ^ source.siox
+#      ^^^^ source.siox variable.other.constant.siox
+#          ^^ source.siox
+#            ^^^^^^^ source.siox support.type.siox
+#                   ^ source.siox
+#                    ^ source.siox keyword.operator.assignment.siox
+#                     ^ source.siox
+#                      ^^^ source.siox constant.numeric.hex.siox
+#                         ^ source.siox punctuation.terminator.siox
+>const REAL_VALUE: real = 1_000.25_5;
+#^^^^^ source.siox storage.type.const.siox
+#     ^ source.siox
+#      ^^^^^^^^^^ source.siox variable.other.constant.siox
+#                ^^ source.siox
+#                  ^^^^ source.siox support.type.siox
+#                      ^ source.siox
+#                       ^ source.siox keyword.operator.assignment.siox
+#                        ^ source.siox
+#                         ^^^^^^^^^^ source.siox constant.numeric.float.siox
+#                                   ^ source.siox punctuation.terminator.siox
+>
+>#[test]
+#^ source.siox meta.attribute.siox punctuation.definition.attribute.siox
+# ^ source.siox meta.attribute.siox punctuation.definition.attribute.begin.siox
+#  ^^^^ source.siox meta.attribute.siox entity.other.attribute-name.siox
+#      ^ source.siox meta.attribute.siox punctuation.definition.attribute.end.siox
+>entity NumericLiteralSyntaxTest {}
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^^^^^^^^^^^^^^ source.siox entity.name.type.entity.siox
+#                               ^^^^ source.siox
+>
+>impl NumericLiteralSyntaxTest {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^^^^^^^^^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                             ^ source.siox meta.impl.siox
+#                              ^^ source.siox
+>    let wide: unsigned<1_28> = 0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^ source.siox
+#              ^^^^^^^^ source.siox support.type.siox
+#                      ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                       ^^^^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                           ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                            ^ source.siox
+#                             ^ source.siox keyword.operator.assignment.siox
+#                              ^ source.siox
+#                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox constant.numeric.hex.siox
+#                                                                        ^ source.siox punctuation.terminator.siox
+>    let based_range: [Bit; 0x3..0x0] = "1010";
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^^^^^^ source.siox
+#                      ^^^ source.siox entity.name.type.siox
+#                         ^ source.siox punctuation.terminator.siox
+#                          ^ source.siox
+#                           ^^^ source.siox constant.numeric.hex.siox
+#                              ^^ source.siox keyword.operator.range.siox
+#                                ^^^ source.siox constant.numeric.hex.siox
+#                                   ^^ source.siox
+#                                     ^ source.siox keyword.operator.assignment.siox
+#                                      ^ source.siox
+#                                       ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                        ^^^^ source.siox string.quoted.double.siox
+#                                            ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                             ^ source.siox punctuation.terminator.siox
+>    let named_width: unsigned<WIDTH> = 0;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^^^^^ source.siox
+#                     ^^^^^^^^ source.siox support.type.siox
+#                             ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                              ^^^^^ source.siox meta.generic.siox constant.other.caps.siox
+#                                   ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                                    ^ source.siox
+#                                     ^ source.siox keyword.operator.assignment.siox
+#                                      ^ source.siox
+#                                       ^ source.siox constant.numeric.integer.siox
+#                                        ^ source.siox punctuation.terminator.siox
+>    let based_width: unsigned<0x80> = 0;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^^^^^ source.siox
+#                     ^^^^^^^^ source.siox support.type.siox
+#                             ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                              ^^^^ source.siox meta.generic.siox constant.numeric.hex.siox
+#                                  ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                                   ^ source.siox
+#                                    ^ source.siox keyword.operator.assignment.siox
+#                                     ^ source.siox
+#                                      ^ source.siox constant.numeric.integer.siox
+#                                       ^ source.siox punctuation.terminator.siox
+>    let real_value: real = REAL_VALUE;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^^^^ source.siox
+#                    ^^^^ source.siox support.type.siox
+#                        ^ source.siox
+#                         ^ source.siox keyword.operator.assignment.siox
+#                          ^ source.siox
+#                           ^^^^^^^^^^ source.siox constant.other.caps.siox
+#                                     ^ source.siox punctuation.terminator.siox
+>
+>    assert!(wide::length == 128, "underscored width");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^ source.siox
+#                ^^ source.siox keyword.operator.namespace.siox
+#                  ^^^^^^ source.siox support.variable.attribute.siox
+#                        ^ source.siox
+#                         ^^ source.siox keyword.operator.comparison.siox
+#                           ^ source.siox
+#                            ^^^ source.siox constant.numeric.integer.siox
+#                               ^ source.siox punctuation.separator.siox
+#                                ^ source.siox
+#                                 ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                  ^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                   ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                    ^ source.siox
+#                                                     ^ source.siox punctuation.terminator.siox
+>    assert!(wide == 0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff, "underscored wide value");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^ source.siox
+#                 ^^ source.siox keyword.operator.comparison.siox
+#                   ^ source.siox
+#                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox constant.numeric.hex.siox
+#                                                             ^ source.siox punctuation.separator.siox
+#                                                              ^ source.siox
+#                                                               ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                                                ^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                                      ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                                       ^ source.siox
+#                                                                                        ^ source.siox punctuation.terminator.siox
+>    assert!(based_range::length == 4, "based range length");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^ source.siox
+#                       ^^ source.siox keyword.operator.namespace.siox
+#                         ^^^^^^ source.siox support.variable.attribute.siox
+#                               ^ source.siox
+#                                ^^ source.siox keyword.operator.comparison.siox
+#                                  ^ source.siox
+#                                   ^ source.siox constant.numeric.integer.siox
+#                                    ^ source.siox punctuation.separator.siox
+#                                     ^ source.siox
+#                                      ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                       ^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                         ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                          ^ source.siox
+#                                                           ^ source.siox punctuation.terminator.siox
+>    assert!(based_range::left == LEFT, "based range left");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^ source.siox
+#                       ^^ source.siox keyword.operator.namespace.siox
+#                         ^^^^ source.siox support.variable.attribute.siox
+#                             ^ source.siox
+#                              ^^ source.siox keyword.operator.comparison.siox
+#                                ^ source.siox
+#                                 ^^^^ source.siox constant.other.caps.siox
+#                                     ^ source.siox punctuation.separator.siox
+#                                      ^ source.siox
+#                                       ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                        ^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                        ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                         ^ source.siox
+#                                                          ^ source.siox punctuation.terminator.siox
+>    assert!(based_range[0x3] == '1', "based logical index");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^^ source.siox
+#                        ^^^ source.siox constant.numeric.hex.siox
+#                           ^^ source.siox
+#                             ^^ source.siox keyword.operator.comparison.siox
+#                               ^ source.siox
+#                                ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                 ^ source.siox string.quoted.single.char.siox
+#                                  ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                   ^ source.siox punctuation.separator.siox
+#                                    ^ source.siox
+#                                     ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                      ^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                         ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                          ^ source.siox
+#                                                           ^ source.siox punctuation.terminator.siox
+>    assert!(named_width::length == 128, "named underscored width");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^ source.siox
+#                       ^^ source.siox keyword.operator.namespace.siox
+#                         ^^^^^^ source.siox support.variable.attribute.siox
+#                               ^ source.siox
+#                                ^^ source.siox keyword.operator.comparison.siox
+#                                  ^ source.siox
+#                                   ^^^ source.siox constant.numeric.integer.siox
+#                                      ^ source.siox punctuation.separator.siox
+#                                       ^ source.siox
+#                                        ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                         ^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                 ^ source.siox
+#                                                                  ^ source.siox punctuation.terminator.siox
+>    assert!(based_width::length == 128, "based width");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^ source.siox
+#                       ^^ source.siox keyword.operator.namespace.siox
+#                         ^^^^^^ source.siox support.variable.attribute.siox
+#                               ^ source.siox
+#                                ^^ source.siox keyword.operator.comparison.siox
+#                                  ^ source.siox
+#                                   ^^^ source.siox constant.numeric.integer.siox
+#                                      ^ source.siox punctuation.separator.siox
+#                                       ^ source.siox
+#                                        ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                         ^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                    ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                     ^ source.siox
+#                                                      ^ source.siox punctuation.terminator.siox
+>    assert!(real_value == 1000.255, "underscored real literal");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^ source.siox
+#                       ^^ source.siox keyword.operator.comparison.siox
+#                         ^ source.siox
+#                          ^^^^^^^^ source.siox constant.numeric.float.siox
+#                                  ^ source.siox punctuation.separator.siox
+#                                   ^ source.siox
+#                                    ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                     ^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                             ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                              ^ source.siox
+#                                                               ^ source.siox punctuation.terminator.siox
+>    real_value = 2_000.12_5;
+#^^^^^^^^^^^^^^^ source.siox
+#               ^ source.siox keyword.operator.assignment.siox
+#                ^ source.siox
+#                 ^^^^^^^^^^ source.siox constant.numeric.float.siox
+#                           ^ source.siox punctuation.terminator.siox
+>    assert!(real_value == 2_000.12_5, "underscored real reassignment");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^ source.siox
+#                       ^^ source.siox keyword.operator.comparison.siox
+#                         ^ source.siox
+#                          ^^^^^^^^^^ source.siox constant.numeric.float.siox
+#                                    ^ source.siox punctuation.separator.siox
+#                                     ^ source.siox
+#                                      ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                    ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                     ^ source.siox
+#                                                                      ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>

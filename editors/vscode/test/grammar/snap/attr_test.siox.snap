@@ -1,0 +1,146 @@
+>module examples::attr_test;
+#^^^^^^ source.siox storage.type.module.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^^^^^^^^^ source.siox entity.name.namespace.siox
+#                          ^ source.siox punctuation.terminator.siox
+>
+>// A vendor-style attribute, valid only on Pll (spec 3.5, type-targeted).
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>pub attr external_clock: Bool for Pll;
+#^^^ source.siox storage.modifier.siox
+#   ^ source.siox
+#    ^^^^ source.siox meta.attr.siox storage.type.attr.siox
+#        ^ source.siox meta.attr.siox
+#         ^^^^^^^^^^^^^^ source.siox meta.attr.siox entity.other.attribute-name.siox
+#                       ^^ source.siox meta.attr.siox
+#                         ^^^^ source.siox meta.attr.siox entity.name.type.siox
+#                             ^ source.siox meta.attr.siox
+#                              ^^^ source.siox meta.attr.siox keyword.other.for.siox
+#                                 ^ source.siox meta.attr.siox
+#                                  ^^^ source.siox meta.attr.siox entity.name.type.siox
+#                                     ^ source.siox punctuation.terminator.siox
+>
+>entity Pll { clk: Bit in, locked: Bool out }
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^ source.siox entity.name.type.entity.siox
+#          ^^^^^^^^ source.siox
+#                  ^^^ source.siox entity.name.type.siox
+#                     ^ source.siox
+#                      ^^ source.siox storage.modifier.direction.siox
+#                        ^ source.siox punctuation.separator.siox
+#                         ^^^^^^^^^ source.siox
+#                                  ^^^^ source.siox entity.name.type.siox
+#                                      ^ source.siox
+#                                       ^^^ source.siox storage.modifier.direction.siox
+#                                          ^^^ source.siox
+>impl Pll { locked = true; }
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^ source.siox meta.impl.siox entity.name.type.siox
+#        ^ source.siox meta.impl.siox
+#         ^^^^^^^^^ source.siox
+#                  ^ source.siox keyword.operator.assignment.siox
+#                   ^ source.siox
+#                    ^^^^ source.siox constant.language.boolean.siox
+#                        ^ source.siox punctuation.terminator.siox
+#                         ^^^ source.siox
+>
+>entity Ram { clk: Bit in, ok: Bool out }
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^ source.siox entity.name.type.entity.siox
+#          ^^^^^^^^ source.siox
+#                  ^^^ source.siox entity.name.type.siox
+#                     ^ source.siox
+#                      ^^ source.siox storage.modifier.direction.siox
+#                        ^ source.siox punctuation.separator.siox
+#                         ^^^^^ source.siox
+#                              ^^^^ source.siox entity.name.type.siox
+#                                  ^ source.siox
+#                                   ^^^ source.siox storage.modifier.direction.siox
+#                                      ^^^ source.siox
+>impl Ram { ok = true; }
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^ source.siox meta.impl.siox entity.name.type.siox
+#        ^ source.siox meta.impl.siox
+#         ^^^^^ source.siox
+#              ^ source.siox keyword.operator.assignment.siox
+#               ^ source.siox
+#                ^^^^ source.siox constant.language.boolean.siox
+#                    ^ source.siox punctuation.terminator.siox
+#                     ^^^ source.siox
+>
+>entity Top { clk: Bit in, l: Bool out, o: Bool out }
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^ source.siox entity.name.type.entity.siox
+#          ^^^^^^^^ source.siox
+#                  ^^^ source.siox entity.name.type.siox
+#                     ^ source.siox
+#                      ^^ source.siox storage.modifier.direction.siox
+#                        ^ source.siox punctuation.separator.siox
+#                         ^^^^ source.siox
+#                             ^^^^ source.siox entity.name.type.siox
+#                                 ^ source.siox
+#                                  ^^^ source.siox storage.modifier.direction.siox
+#                                     ^ source.siox punctuation.separator.siox
+#                                      ^^^^ source.siox
+#                                          ^^^^ source.siox entity.name.type.siox
+#                                              ^ source.siox
+#                                               ^^^ source.siox storage.modifier.direction.siox
+#                                                  ^^^ source.siox
+>impl Top {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^ source.siox meta.impl.siox entity.name.type.siox
+#        ^ source.siox meta.impl.siox
+#         ^^ source.siox
+>    attr external_clock for p = true;
+#^^^^ source.siox
+#    ^^^^ source.siox meta.attr.siox storage.type.attr.siox
+#        ^ source.siox meta.attr.siox
+#         ^^^^^^^^^^^^^^ source.siox meta.attr.siox entity.other.attribute-name.siox
+#                       ^ source.siox meta.attr.siox
+#                        ^^^ source.siox meta.attr.siox keyword.other.for.siox
+#                           ^^^ source.siox meta.attr.siox
+#                              ^ source.siox keyword.operator.assignment.siox
+#                               ^ source.siox
+#                                ^^^^ source.siox constant.language.boolean.siox
+#                                    ^ source.siox punctuation.terminator.siox
+>    let p: Pll = { .clk = clk, .locked = l };
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^ source.siox
+#           ^^^ source.siox entity.name.type.siox
+#              ^ source.siox
+#               ^ source.siox keyword.operator.assignment.siox
+#                ^^^^^^^^ source.siox
+#                        ^ source.siox keyword.operator.assignment.siox
+#                         ^^^^ source.siox
+#                             ^ source.siox punctuation.separator.siox
+#                              ^^^^^^^^^ source.siox
+#                                       ^ source.siox keyword.operator.assignment.siox
+#                                        ^^^^ source.siox
+#                                            ^ source.siox punctuation.terminator.siox
+>
+>    let r: Ram = { .clk = clk, .ok = o };
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^ source.siox
+#           ^^^ source.siox entity.name.type.siox
+#              ^ source.siox
+#               ^ source.siox keyword.operator.assignment.siox
+#                ^^^^^^^^ source.siox
+#                        ^ source.siox keyword.operator.assignment.siox
+#                         ^^^^ source.siox
+#                             ^ source.siox punctuation.separator.siox
+#                              ^^^^^ source.siox
+#                                   ^ source.siox keyword.operator.assignment.siox
+#                                    ^^^^ source.siox
+#                                        ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>

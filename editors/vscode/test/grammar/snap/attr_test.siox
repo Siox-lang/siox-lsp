@@ -1,0 +1,18 @@
+module examples::attr_test;
+
+// A vendor-style attribute, valid only on Pll (spec 3.5, type-targeted).
+pub attr external_clock: Bool for Pll;
+
+entity Pll { clk: Bit in, locked: Bool out }
+impl Pll { locked = true; }
+
+entity Ram { clk: Bit in, ok: Bool out }
+impl Ram { ok = true; }
+
+entity Top { clk: Bit in, l: Bool out, o: Bool out }
+impl Top {
+    attr external_clock for p = true;
+    let p: Pll = { .clk = clk, .locked = l };
+
+    let r: Ram = { .clk = clk, .ok = o };
+}

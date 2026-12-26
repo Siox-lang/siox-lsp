@@ -1,0 +1,475 @@
+>// User macros in every position: an item, implementation members,
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// statements and expressions; several forms of one macro; hygiene in both
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// directions; and a macro imported from another module whose body resolves
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// where it is declared.
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>module macros_test;
+#^^^^^^ source.siox storage.type.module.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^ source.siox entity.name.namespace.siox
+#                  ^ source.siox punctuation.terminator.siox
+>
+>use macros_debug::{bump, via_private};
+#^^^ source.siox meta.import.siox keyword.other.import.siox
+#   ^ source.siox meta.import.siox
+#    ^^^^^^^^^^^^ source.siox meta.import.siox entity.name.namespace.siox
+#                ^^ source.siox meta.import.siox keyword.operator.namespace.siox
+#                  ^^^^^ source.siox meta.import.siox
+#                       ^ source.siox meta.import.siox punctuation.separator.siox
+#                        ^^^^^^^^^^^^^ source.siox meta.import.siox
+#                                     ^ source.siox meta.import.siox punctuation.terminator.siox
+>
+>macro twice($x: expr) { $x + $x }
+#^^^^^ source.siox storage.type.macro.siox
+#     ^ source.siox
+#      ^^^^^ source.siox entity.name.function.macro.siox
+#           ^ source.siox
+#            ^^ source.siox variable.other.metavariable.siox
+#              ^^ source.siox
+#                ^^^^ source.siox storage.type.metavariable.siox
+#                    ^^^^ source.siox
+#                        ^^ source.siox variable.other.metavariable.siox
+#                          ^ source.siox
+#                           ^ source.siox keyword.operator.arithmetic.siox
+#                            ^ source.siox
+#                             ^^ source.siox variable.other.metavariable.siox
+#                               ^^^ source.siox
+>
+>macro swap($a: ident, $b: ident) {
+#^^^^^ source.siox storage.type.macro.siox
+#     ^ source.siox
+#      ^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox
+#           ^^ source.siox variable.other.metavariable.siox
+#             ^^ source.siox
+#               ^^^^^ source.siox storage.type.metavariable.siox
+#                    ^ source.siox punctuation.separator.siox
+#                     ^ source.siox
+#                      ^^ source.siox variable.other.metavariable.siox
+#                        ^^ source.siox
+#                          ^^^^^ source.siox storage.type.metavariable.siox
+#                               ^^^^ source.siox
+>    let tmp: integer = $a;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^ source.siox
+#             ^^^^^^^ source.siox support.type.siox
+#                    ^ source.siox
+#                     ^ source.siox keyword.operator.assignment.siox
+#                      ^ source.siox
+#                       ^^ source.siox variable.other.metavariable.siox
+#                         ^ source.siox punctuation.terminator.siox
+>    $a = $b;
+#^^^^ source.siox
+#    ^^ source.siox variable.other.metavariable.siox
+#      ^ source.siox
+#       ^ source.siox keyword.operator.assignment.siox
+#        ^ source.siox
+#         ^^ source.siox variable.other.metavariable.siox
+#           ^ source.siox punctuation.terminator.siox
+>    $b = tmp;
+#^^^^ source.siox
+#    ^^ source.siox variable.other.metavariable.siox
+#      ^ source.siox
+#       ^ source.siox keyword.operator.assignment.siox
+#        ^^^^ source.siox
+#            ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>
+>macro check($c: expr) { assert!($c); }
+#^^^^^ source.siox storage.type.macro.siox
+#     ^ source.siox
+#      ^^^^^ source.siox entity.name.function.macro.siox
+#           ^ source.siox
+#            ^^ source.siox variable.other.metavariable.siox
+#              ^^ source.siox
+#                ^^^^ source.siox storage.type.metavariable.siox
+#                    ^^^^ source.siox
+#                        ^^^^^^ source.siox entity.name.function.macro.siox
+#                              ^ source.siox entity.name.function.macro.siox
+#                               ^ source.siox
+#                                ^^ source.siox variable.other.metavariable.siox
+#                                  ^ source.siox
+#                                   ^ source.siox punctuation.terminator.siox
+#                                    ^^^ source.siox
+>macro check($c: expr, $m: expr) { assert!($c, $m); }
+#^^^^^ source.siox storage.type.macro.siox
+#     ^ source.siox
+#      ^^^^^ source.siox entity.name.function.macro.siox
+#           ^ source.siox
+#            ^^ source.siox variable.other.metavariable.siox
+#              ^^ source.siox
+#                ^^^^ source.siox storage.type.metavariable.siox
+#                    ^ source.siox punctuation.separator.siox
+#                     ^ source.siox
+#                      ^^ source.siox variable.other.metavariable.siox
+#                        ^^ source.siox
+#                          ^^^^ source.siox storage.type.metavariable.siox
+#                              ^^^^ source.siox
+#                                  ^^^^^^ source.siox entity.name.function.macro.siox
+#                                        ^ source.siox entity.name.function.macro.siox
+#                                         ^ source.siox
+#                                          ^^ source.siox variable.other.metavariable.siox
+#                                            ^ source.siox punctuation.separator.siox
+#                                             ^ source.siox
+#                                              ^^ source.siox variable.other.metavariable.siox
+#                                                ^ source.siox
+#                                                 ^ source.siox punctuation.terminator.siox
+#                                                  ^^^ source.siox
+>
+>macro probe($name: ident, $ty: type) { let $name: $ty; }
+#^^^^^ source.siox storage.type.macro.siox
+#     ^ source.siox
+#      ^^^^^ source.siox entity.name.function.macro.siox
+#           ^ source.siox
+#            ^^^^^ source.siox variable.other.metavariable.siox
+#                 ^^ source.siox
+#                   ^^^^^ source.siox storage.type.metavariable.siox
+#                        ^ source.siox punctuation.separator.siox
+#                         ^ source.siox
+#                          ^^^ source.siox variable.other.metavariable.siox
+#                             ^^ source.siox
+#                               ^^^^ source.siox storage.type.metavariable.siox
+#                                   ^^^^ source.siox
+#                                       ^^^ source.siox storage.type.siox
+#                                          ^ source.siox
+#                                           ^^^^^ source.siox variable.other.metavariable.siox
+#                                                ^^ source.siox
+#                                                  ^^^ source.siox variable.other.metavariable.siox
+#                                                     ^ source.siox punctuation.terminator.siox
+#                                                      ^^^ source.siox
+>
+>macro make_fn($name: ident) { fn $name() -> integer { return 42; } }
+#^^^^^ source.siox storage.type.macro.siox
+#     ^ source.siox
+#      ^^^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox
+#              ^^^^^ source.siox variable.other.metavariable.siox
+#                   ^^ source.siox
+#                     ^^^^^ source.siox storage.type.metavariable.siox
+#                          ^^^^ source.siox
+#                              ^^ source.siox storage.type.siox
+#                                ^ source.siox
+#                                 ^^^^^ source.siox variable.other.metavariable.siox
+#                                      ^^^ source.siox
+#                                         ^^ source.siox keyword.operator.arrow.skinny.siox
+#                                           ^ source.siox
+#                                            ^^^^^^^ source.siox support.type.siox
+#                                                   ^^^ source.siox
+#                                                      ^^^^^^ source.siox keyword.control.siox
+#                                                            ^ source.siox
+#                                                             ^^ source.siox constant.numeric.integer.siox
+#                                                               ^ source.siox punctuation.terminator.siox
+#                                                                ^^^^^ source.siox
+>
+>make_fn!(answer);
+#^^^^^^^ source.siox entity.name.function.macro.siox
+#       ^ source.siox entity.name.function.macro.siox
+#        ^^^^^^^^ source.siox
+#                ^ source.siox punctuation.terminator.siox
+>
+>entity Dut { a: unsigned<8> in, y: unsigned<8> out }
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^ source.siox entity.name.type.entity.siox
+#          ^^^^^^ source.siox
+#                ^^^^^^^^ source.siox support.type.siox
+#                        ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                         ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                          ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                           ^ source.siox
+#                            ^^ source.siox storage.modifier.direction.siox
+#                              ^ source.siox punctuation.separator.siox
+#                               ^^^^ source.siox
+#                                   ^^^^^^^^ source.siox support.type.siox
+#                                           ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                                            ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                                             ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                                              ^ source.siox
+#                                               ^^^ source.siox storage.modifier.direction.siox
+#                                                  ^^^ source.siox
+>
+>impl Dut {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^ source.siox meta.impl.siox entity.name.type.siox
+#        ^ source.siox meta.impl.siox
+#         ^^ source.siox
+>    probe!(mid, unsigned<8>);
+#^^^^ source.siox
+#    ^^^^^ source.siox entity.name.function.macro.siox
+#         ^ source.siox entity.name.function.macro.siox
+#          ^^^^ source.siox
+#              ^ source.siox punctuation.separator.siox
+#               ^ source.siox
+#                ^^^^^^^^ source.siox support.type.siox
+#                        ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                         ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                          ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                           ^ source.siox
+#                            ^ source.siox punctuation.terminator.siox
+>    mid = a;
+#^^^^^^^^ source.siox
+#        ^ source.siox keyword.operator.assignment.siox
+#         ^^ source.siox
+#           ^ source.siox punctuation.terminator.siox
+>    y = mid;
+#^^^^^^ source.siox
+#      ^ source.siox keyword.operator.assignment.siox
+#       ^^^^ source.siox
+#           ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>
+>#[test]
+#^ source.siox meta.attribute.siox punctuation.definition.attribute.siox
+# ^ source.siox meta.attribute.siox punctuation.definition.attribute.begin.siox
+#  ^^^^ source.siox meta.attribute.siox entity.other.attribute-name.siox
+#      ^ source.siox meta.attribute.siox punctuation.definition.attribute.end.siox
+>entity MacrosTest {}
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^^^^^^^ source.siox entity.name.type.entity.siox
+#                 ^^^^ source.siox
+>
+>impl MacrosTest {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#               ^ source.siox meta.impl.siox
+#                ^^ source.siox
+>    let a: unsigned<8>;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^ source.siox
+#           ^^^^^^^^ source.siox support.type.siox
+#                   ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                    ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                     ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                      ^ source.siox punctuation.terminator.siox
+>    let y: unsigned<8>;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^ source.siox
+#           ^^^^^^^^ source.siox support.type.siox
+#                   ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                    ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                     ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                      ^ source.siox punctuation.terminator.siox
+>    let dut: Dut = { .a = a, .y = y };
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^ source.siox
+#             ^^^ source.siox entity.name.type.siox
+#                ^ source.siox
+#                 ^ source.siox keyword.operator.assignment.siox
+#                  ^^^^^^ source.siox
+#                        ^ source.siox keyword.operator.assignment.siox
+#                         ^^ source.siox
+#                           ^ source.siox punctuation.separator.siox
+#                            ^^^^ source.siox
+#                                ^ source.siox keyword.operator.assignment.siox
+#                                 ^^^^ source.siox
+#                                     ^ source.siox punctuation.terminator.siox
+>
+>    process {
+#^^^^ source.siox
+#    ^^^^^^^ source.siox storage.type.siox
+#           ^^^ source.siox
+>        a = 5;
+#^^^^^^^^^^ source.siox
+#          ^ source.siox keyword.operator.assignment.siox
+#           ^ source.siox
+#            ^ source.siox constant.numeric.integer.siox
+#             ^ source.siox punctuation.terminator.siox
+>        await 1ns;
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox keyword.control.siox
+#             ^ source.siox
+#              ^ source.siox constant.numeric.integer.siox
+#               ^^ source.siox keyword.other.unit.siox
+#                 ^ source.siox punctuation.terminator.siox
+>        check!(y == 5);
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^^^ source.siox
+#                 ^^ source.siox keyword.operator.comparison.siox
+#                   ^ source.siox
+#                    ^ source.siox constant.numeric.integer.siox
+#                     ^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+>        check!(twice!(3) == 6, "a macro in a macro's argument");
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^ source.siox
+#               ^^^^^ source.siox entity.name.function.macro.siox
+#                    ^ source.siox entity.name.function.macro.siox
+#                     ^ source.siox
+#                      ^ source.siox constant.numeric.integer.siox
+#                       ^^ source.siox
+#                         ^^ source.siox keyword.operator.comparison.siox
+#                           ^ source.siox
+#                            ^ source.siox constant.numeric.integer.siox
+#                             ^ source.siox punctuation.separator.siox
+#                              ^ source.siox
+#                               ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                             ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                              ^ source.siox
+#                                                               ^ source.siox punctuation.terminator.siox
+>        let tmp: integer = 1;
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^^^ source.siox
+#                 ^^^^^^^ source.siox support.type.siox
+#                        ^ source.siox
+#                         ^ source.siox keyword.operator.assignment.siox
+#                          ^ source.siox
+#                           ^ source.siox constant.numeric.integer.siox
+#                            ^ source.siox punctuation.terminator.siox
+>        let other: integer = 2;
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^^^^^ source.siox
+#                   ^^^^^^^ source.siox support.type.siox
+#                          ^ source.siox
+#                           ^ source.siox keyword.operator.assignment.siox
+#                            ^ source.siox
+#                             ^ source.siox constant.numeric.integer.siox
+#                              ^ source.siox punctuation.terminator.siox
+>        swap!(tmp, other);
+#^^^^^^^^ source.siox
+#        ^^^^ source.siox entity.name.function.macro.siox
+#            ^ source.siox entity.name.function.macro.siox
+#             ^^^^ source.siox
+#                 ^ source.siox punctuation.separator.siox
+#                  ^^^^^^^ source.siox
+#                         ^ source.siox punctuation.terminator.siox
+>        check!(tmp == 2, "the caller's tmp is not the macro's");
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^^^^^ source.siox
+#                   ^^ source.siox keyword.operator.comparison.siox
+#                     ^ source.siox
+#                      ^ source.siox constant.numeric.integer.siox
+#                       ^ source.siox punctuation.separator.siox
+#                        ^ source.siox
+#                         ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                             ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                              ^ source.siox
+#                                                               ^ source.siox punctuation.terminator.siox
+>        check!(other == 1, "swapped");
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^^^^^^^ source.siox
+#                     ^^ source.siox keyword.operator.comparison.siox
+#                       ^ source.siox
+#                        ^ source.siox constant.numeric.integer.siox
+#                         ^ source.siox punctuation.separator.siox
+#                          ^ source.siox
+#                           ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                            ^^^^^^^ source.siox string.quoted.double.siox
+#                                   ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                    ^ source.siox
+#                                     ^ source.siox punctuation.terminator.siox
+>        check!(twice!(1 + 2) * 2 == 12, "an expression argument is one operand");
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^ source.siox
+#               ^^^^^ source.siox entity.name.function.macro.siox
+#                    ^ source.siox entity.name.function.macro.siox
+#                     ^ source.siox
+#                      ^ source.siox constant.numeric.integer.siox
+#                       ^ source.siox
+#                        ^ source.siox keyword.operator.arithmetic.siox
+#                         ^ source.siox
+#                          ^ source.siox constant.numeric.integer.siox
+#                           ^^ source.siox
+#                             ^ source.siox keyword.operator.arithmetic.siox
+#                              ^ source.siox
+#                               ^ source.siox constant.numeric.integer.siox
+#                                ^ source.siox
+#                                 ^^ source.siox keyword.operator.comparison.siox
+#                                   ^ source.siox
+#                                    ^^ source.siox constant.numeric.integer.siox
+#                                      ^ source.siox punctuation.separator.siox
+#                                       ^ source.siox
+#                                        ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                              ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                               ^ source.siox
+#                                                                                ^ source.siox punctuation.terminator.siox
+>        check!(bump!(1) == 101, "a free name resolves where the macro is declared");
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^ source.siox
+#               ^^^^ source.siox entity.name.function.macro.siox
+#                   ^ source.siox entity.name.function.macro.siox
+#                    ^ source.siox
+#                     ^ source.siox constant.numeric.integer.siox
+#                      ^^ source.siox
+#                        ^^ source.siox keyword.operator.comparison.siox
+#                          ^ source.siox
+#                           ^^^ source.siox constant.numeric.integer.siox
+#                              ^ source.siox punctuation.separator.siox
+#                               ^ source.siox
+#                                ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                                 ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                                  ^ source.siox
+#                                                                                   ^ source.siox punctuation.terminator.siox
+>        check!(answer() == 42, "an item macro");
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^ source.siox
+#               ^^^^^^ source.siox entity.name.function.siox
+#                     ^^^ source.siox
+#                        ^^ source.siox keyword.operator.comparison.siox
+#                          ^ source.siox
+#                           ^^ source.siox constant.numeric.integer.siox
+#                             ^ source.siox punctuation.separator.siox
+#                              ^ source.siox
+#                               ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                ^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                             ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                              ^ source.siox
+#                                               ^ source.siox punctuation.terminator.siox
+>        check!(via_private!() == 1, "a private macro behind a public one");
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^ source.siox
+#               ^^^^^^^^^^^ source.siox entity.name.function.macro.siox
+#                          ^ source.siox entity.name.function.macro.siox
+#                           ^^^ source.siox
+#                              ^^ source.siox keyword.operator.comparison.siox
+#                                ^ source.siox
+#                                 ^ source.siox constant.numeric.integer.siox
+#                                  ^ source.siox punctuation.separator.siox
+#                                   ^ source.siox
+#                                    ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                        ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                         ^ source.siox
+#                                                                          ^ source.siox punctuation.terminator.siox
+>    }
+#^^^^^^ source.siox
+>}
+#^^ source.siox
+>

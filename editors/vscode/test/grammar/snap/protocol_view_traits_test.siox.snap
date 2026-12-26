@@ -1,0 +1,1592 @@
+>module examples::protocol_view_traits_test;
+#^^^^^^ source.siox storage.type.module.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox entity.name.namespace.siox
+#                                          ^ source.siox punctuation.terminator.siox
+>
+>use std::bits::unsigned;
+#^^^ source.siox meta.import.siox keyword.other.import.siox
+#   ^ source.siox meta.import.siox
+#    ^^^ source.siox meta.import.siox entity.name.namespace.siox
+#       ^^ source.siox meta.import.siox keyword.operator.namespace.siox
+#         ^^^^ source.siox meta.import.siox entity.name.namespace.siox
+#             ^^ source.siox meta.import.siox keyword.operator.namespace.siox
+#               ^^^^^^^^ source.siox meta.import.siox support.type.siox
+#                       ^ source.siox meta.import.siox punctuation.terminator.siox
+>use std::logic::Bit;
+#^^^ source.siox meta.import.siox keyword.other.import.siox
+#   ^ source.siox meta.import.siox
+#    ^^^ source.siox meta.import.siox entity.name.namespace.siox
+#       ^^ source.siox meta.import.siox keyword.operator.namespace.siox
+#         ^^^^^ source.siox meta.import.siox entity.name.namespace.siox
+#              ^^ source.siox meta.import.siox keyword.operator.namespace.siox
+#                ^^^ source.siox meta.import.siox entity.name.type.siox
+#                   ^ source.siox meta.import.siox punctuation.terminator.siox
+>
+>// Protocol behavior can be shared through traits while views describe which
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// physical signals each endpoint may drive.
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>trait Readable<T> {
+#^^^^^ source.siox storage.type.trait.siox
+#     ^ source.siox
+#      ^^^^^^^^ source.siox entity.name.type.trait.siox
+#              ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#               ^ source.siox meta.generic.siox entity.name.type.siox
+#                ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                 ^^^ source.siox
+>    fn read() -> T;
+#^^^^ source.siox
+#    ^^ source.siox storage.type.function.siox
+#      ^ source.siox
+#       ^^^^ source.siox entity.name.function.siox
+#           ^^^ source.siox
+#              ^^ source.siox keyword.operator.arrow.skinny.siox
+#                ^ source.siox
+#                 ^ source.siox entity.name.type.siox
+#                  ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>
+>trait Writable<T> {
+#^^^^^ source.siox storage.type.trait.siox
+#     ^ source.siox
+#      ^^^^^^^^ source.siox entity.name.type.trait.siox
+#              ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#               ^ source.siox meta.generic.siox entity.name.type.siox
+#                ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                 ^^^ source.siox
+>    fn write(value: T);
+#^^^^ source.siox
+#    ^^ source.siox storage.type.function.siox
+#      ^ source.siox
+#       ^^^^^ source.siox entity.name.function.siox
+#            ^^^^^^^^ source.siox
+#                    ^ source.siox entity.name.type.siox
+#                     ^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>
+>fn read<Bus: Readable, Value>(bus: Bus) -> Value {
+#^^ source.siox storage.type.function.siox
+#  ^ source.siox
+#   ^^^^ source.siox entity.name.function.siox
+#       ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#        ^^^ source.siox meta.generic.siox entity.name.type.siox
+#           ^^ source.siox meta.generic.siox
+#             ^^^^^^^^ source.siox meta.generic.siox entity.name.type.siox
+#                     ^ source.siox meta.generic.siox punctuation.separator.siox
+#                      ^ source.siox meta.generic.siox
+#                       ^^^^^ source.siox meta.generic.siox entity.name.type.siox
+#                            ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                             ^^^^^^ source.siox
+#                                   ^^^ source.siox entity.name.type.siox
+#                                      ^^ source.siox
+#                                        ^^ source.siox keyword.operator.arrow.skinny.siox
+#                                          ^ source.siox
+#                                           ^^^^^ source.siox entity.name.type.siox
+#                                                ^^^ source.siox
+>    return bus.read();
+#^^^^ source.siox
+#    ^^^^^^ source.siox keyword.control.siox
+#          ^^^^^ source.siox
+#               ^^^^ source.siox entity.name.function.siox
+#                   ^^ source.siox
+#                     ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>
+>fn write<Bus: Writable, Value>(bus: Bus, value: Value) {
+#^^ source.siox storage.type.function.siox
+#  ^ source.siox
+#   ^^^^^ source.siox entity.name.function.siox
+#        ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#         ^^^ source.siox meta.generic.siox entity.name.type.siox
+#            ^^ source.siox meta.generic.siox
+#              ^^^^^^^^ source.siox meta.generic.siox entity.name.type.siox
+#                      ^ source.siox meta.generic.siox punctuation.separator.siox
+#                       ^ source.siox meta.generic.siox
+#                        ^^^^^ source.siox meta.generic.siox entity.name.type.siox
+#                             ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                              ^^^^^^ source.siox
+#                                    ^^^ source.siox entity.name.type.siox
+#                                       ^ source.siox punctuation.separator.siox
+#                                        ^^^^^^^^ source.siox
+#                                                ^^^^^ source.siox entity.name.type.siox
+#                                                     ^^^^ source.siox
+>    bus.write(value);
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.siox
+#             ^^^^^^^ source.siox
+#                    ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>
+>// SPI has one data lane in each direction. The controller owns clock and
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// select; the peripheral observes them.
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>struct Spi {
+#^^^^^^ source.siox storage.type.struct.siox
+#      ^ source.siox
+#       ^^^ source.siox entity.name.type.struct.siox
+#          ^^^ source.siox
+>    pub clock: Bit,
+#^^^^ source.siox
+#    ^^^ source.siox storage.modifier.siox
+#       ^^^^^^^^ source.siox
+#               ^^^ source.siox entity.name.type.siox
+#                  ^ source.siox punctuation.separator.siox
+>    pub select: Bit,
+#^^^^ source.siox
+#    ^^^ source.siox storage.modifier.siox
+#       ^^^^^^^^^ source.siox
+#                ^^^ source.siox entity.name.type.siox
+#                   ^ source.siox punctuation.separator.siox
+>    pub controller_data: unsigned<8>,
+#^^^^ source.siox
+#    ^^^ source.siox storage.modifier.siox
+#       ^^^^^^^^^^^^^^^^^^ source.siox
+#                         ^^^^^^^^ source.siox support.type.siox
+#                                 ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                                  ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                                   ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                                    ^ source.siox punctuation.separator.siox
+>    pub peripheral_data: unsigned<8>
+#^^^^ source.siox
+#    ^^^ source.siox storage.modifier.siox
+#       ^^^^^^^^^^^^^^^^^^ source.siox
+#                         ^^^^^^^^ source.siox support.type.siox
+#                                 ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                                  ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                                   ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+>}
+#^^ source.siox
+>
+>view SpiController for Spi {
+#^^^^ source.siox meta.view.siox storage.type.view.siox
+#    ^ source.siox meta.view.siox
+#     ^^^^^^^^^^^^^ source.siox meta.view.siox entity.name.type.view.siox
+#                  ^ source.siox meta.view.siox
+#                   ^^^ source.siox meta.view.siox keyword.other.for.siox
+#                      ^ source.siox meta.view.siox
+#                       ^^^ source.siox meta.view.siox entity.name.type.siox
+#                          ^ source.siox meta.view.siox
+#                           ^^ source.siox
+>    clock out,
+#^^^^^^^^^^ source.siox
+#          ^^^ source.siox storage.modifier.direction.siox
+#             ^ source.siox punctuation.separator.siox
+>    select out,
+#^^^^^^^^^^^ source.siox
+#           ^^^ source.siox storage.modifier.direction.siox
+#              ^ source.siox punctuation.separator.siox
+>    controller_data out,
+#^^^^^^^^^^^^^^^^^^^^ source.siox
+#                    ^^^ source.siox storage.modifier.direction.siox
+#                       ^ source.siox punctuation.separator.siox
+>    peripheral_data in
+#^^^^^^^^^^^^^^^^^^^^ source.siox
+#                    ^^ source.siox storage.modifier.direction.siox
+>}
+#^^ source.siox
+>
+>view SpiPeripheral for Spi {
+#^^^^ source.siox meta.view.siox storage.type.view.siox
+#    ^ source.siox meta.view.siox
+#     ^^^^^^^^^^^^^ source.siox meta.view.siox entity.name.type.view.siox
+#                  ^ source.siox meta.view.siox
+#                   ^^^ source.siox meta.view.siox keyword.other.for.siox
+#                      ^ source.siox meta.view.siox
+#                       ^^^ source.siox meta.view.siox entity.name.type.siox
+#                          ^ source.siox meta.view.siox
+#                           ^^ source.siox
+>    clock in,
+#^^^^^^^^^^ source.siox
+#          ^^ source.siox storage.modifier.direction.siox
+#            ^ source.siox punctuation.separator.siox
+>    select in,
+#^^^^^^^^^^^ source.siox
+#           ^^ source.siox storage.modifier.direction.siox
+#             ^ source.siox punctuation.separator.siox
+>    controller_data in,
+#^^^^^^^^^^^^^^^^^^^^ source.siox
+#                    ^^ source.siox storage.modifier.direction.siox
+#                      ^ source.siox punctuation.separator.siox
+>    peripheral_data out
+#^^^^^^^^^^^^^^^^^^^^ source.siox
+#                    ^^^ source.siox storage.modifier.direction.siox
+>}
+#^^ source.siox
+>
+>impl Writable<unsigned<8>> for Spi SpiController {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#             ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#              ^^^^^^^^ source.siox meta.impl.siox meta.generic.siox support.type.siox
+#                      ^ source.siox meta.impl.siox meta.generic.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                       ^ source.siox meta.impl.siox meta.generic.siox meta.generic.siox constant.numeric.integer.siox
+#                        ^ source.siox meta.impl.siox meta.generic.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                         ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                          ^ source.siox meta.impl.siox
+#                           ^^^ source.siox meta.impl.siox keyword.other.for.siox
+#                              ^ source.siox meta.impl.siox
+#                               ^^^ source.siox meta.impl.siox entity.name.type.siox
+#                                  ^ source.siox meta.impl.siox
+#                                   ^^^^^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                                                ^ source.siox meta.impl.siox
+#                                                 ^^ source.siox
+>    fn write(value: unsigned<8>) {
+#^^^^ source.siox
+#    ^^ source.siox storage.type.function.siox
+#      ^ source.siox
+#       ^^^^^ source.siox entity.name.function.siox
+#            ^^^^^^^^ source.siox
+#                    ^^^^^^^^ source.siox support.type.siox
+#                            ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                             ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                              ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                               ^^^^ source.siox
+>        self.controller_data = value;
+#^^^^^^^^ source.siox
+#        ^^^^ source.siox variable.language.self.siox
+#            ^^^^^^^^^^^^^^^^^ source.siox
+#                             ^ source.siox keyword.operator.assignment.siox
+#                              ^^^^^^ source.siox
+#                                    ^ source.siox punctuation.terminator.siox
+>    }
+#^^^^^^ source.siox
+>}
+#^^ source.siox
+>
+>impl Readable<unsigned<8>> for Spi SpiController {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#             ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#              ^^^^^^^^ source.siox meta.impl.siox meta.generic.siox support.type.siox
+#                      ^ source.siox meta.impl.siox meta.generic.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                       ^ source.siox meta.impl.siox meta.generic.siox meta.generic.siox constant.numeric.integer.siox
+#                        ^ source.siox meta.impl.siox meta.generic.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                         ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                          ^ source.siox meta.impl.siox
+#                           ^^^ source.siox meta.impl.siox keyword.other.for.siox
+#                              ^ source.siox meta.impl.siox
+#                               ^^^ source.siox meta.impl.siox entity.name.type.siox
+#                                  ^ source.siox meta.impl.siox
+#                                   ^^^^^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                                                ^ source.siox meta.impl.siox
+#                                                 ^^ source.siox
+>    fn read() -> unsigned<8> {
+#^^^^ source.siox
+#    ^^ source.siox storage.type.function.siox
+#      ^ source.siox
+#       ^^^^ source.siox entity.name.function.siox
+#           ^^^ source.siox
+#              ^^ source.siox keyword.operator.arrow.skinny.siox
+#                ^ source.siox
+#                 ^^^^^^^^ source.siox support.type.siox
+#                         ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                          ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                           ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                            ^^^ source.siox
+>        return self.peripheral_data;
+#^^^^^^^^ source.siox
+#        ^^^^^^ source.siox keyword.control.siox
+#              ^ source.siox
+#               ^^^^ source.siox variable.language.self.siox
+#                   ^^^^^^^^^^^^^^^^ source.siox
+#                                   ^ source.siox punctuation.terminator.siox
+>    }
+#^^^^^^ source.siox
+>}
+#^^ source.siox
+>
+>impl Writable<unsigned<8>> for Spi SpiPeripheral {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#             ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#              ^^^^^^^^ source.siox meta.impl.siox meta.generic.siox support.type.siox
+#                      ^ source.siox meta.impl.siox meta.generic.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                       ^ source.siox meta.impl.siox meta.generic.siox meta.generic.siox constant.numeric.integer.siox
+#                        ^ source.siox meta.impl.siox meta.generic.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                         ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                          ^ source.siox meta.impl.siox
+#                           ^^^ source.siox meta.impl.siox keyword.other.for.siox
+#                              ^ source.siox meta.impl.siox
+#                               ^^^ source.siox meta.impl.siox entity.name.type.siox
+#                                  ^ source.siox meta.impl.siox
+#                                   ^^^^^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                                                ^ source.siox meta.impl.siox
+#                                                 ^^ source.siox
+>    fn write(value: unsigned<8>) {
+#^^^^ source.siox
+#    ^^ source.siox storage.type.function.siox
+#      ^ source.siox
+#       ^^^^^ source.siox entity.name.function.siox
+#            ^^^^^^^^ source.siox
+#                    ^^^^^^^^ source.siox support.type.siox
+#                            ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                             ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                              ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                               ^^^^ source.siox
+>        self.peripheral_data = value;
+#^^^^^^^^ source.siox
+#        ^^^^ source.siox variable.language.self.siox
+#            ^^^^^^^^^^^^^^^^^ source.siox
+#                             ^ source.siox keyword.operator.assignment.siox
+#                              ^^^^^^ source.siox
+#                                    ^ source.siox punctuation.terminator.siox
+>    }
+#^^^^^^ source.siox
+>}
+#^^ source.siox
+>
+>impl Readable<unsigned<8>> for Spi SpiPeripheral {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#             ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#              ^^^^^^^^ source.siox meta.impl.siox meta.generic.siox support.type.siox
+#                      ^ source.siox meta.impl.siox meta.generic.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                       ^ source.siox meta.impl.siox meta.generic.siox meta.generic.siox constant.numeric.integer.siox
+#                        ^ source.siox meta.impl.siox meta.generic.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                         ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                          ^ source.siox meta.impl.siox
+#                           ^^^ source.siox meta.impl.siox keyword.other.for.siox
+#                              ^ source.siox meta.impl.siox
+#                               ^^^ source.siox meta.impl.siox entity.name.type.siox
+#                                  ^ source.siox meta.impl.siox
+#                                   ^^^^^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                                                ^ source.siox meta.impl.siox
+#                                                 ^^ source.siox
+>    fn read() -> unsigned<8> {
+#^^^^ source.siox
+#    ^^ source.siox storage.type.function.siox
+#      ^ source.siox
+#       ^^^^ source.siox entity.name.function.siox
+#           ^^^ source.siox
+#              ^^ source.siox keyword.operator.arrow.skinny.siox
+#                ^ source.siox
+#                 ^^^^^^^^ source.siox support.type.siox
+#                         ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                          ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                           ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                            ^^^ source.siox
+>        return self.controller_data;
+#^^^^^^^^ source.siox
+#        ^^^^^^ source.siox keyword.control.siox
+#              ^ source.siox
+#               ^^^^ source.siox variable.language.self.siox
+#                   ^^^^^^^^^^^^^^^^ source.siox
+#                                   ^ source.siox punctuation.terminator.siox
+>    }
+#^^^^^^ source.siox
+>}
+#^^ source.siox
+>
+>entity SpiControllerDevice {
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^^^^^^^^^ source.siox entity.name.type.entity.siox
+#                          ^^^ source.siox
+>    bus: Spi SpiController,
+#^^^^^^^^^ source.siox
+#         ^^^ source.siox entity.name.type.siox
+#            ^ source.siox
+#             ^^^^^^^^^^^^^ source.siox entity.name.type.siox
+#                          ^ source.siox punctuation.separator.siox
+>    tx: unsigned<8> in,
+#^^^^^^^^ source.siox
+#        ^^^^^^^^ source.siox support.type.siox
+#                ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                 ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                  ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                   ^ source.siox
+#                    ^^ source.siox storage.modifier.direction.siox
+#                      ^ source.siox punctuation.separator.siox
+>    active: Bit in,
+#^^^^^^^^^^^^ source.siox
+#            ^^^ source.siox entity.name.type.siox
+#               ^ source.siox
+#                ^^ source.siox storage.modifier.direction.siox
+#                  ^ source.siox punctuation.separator.siox
+>    rx: unsigned<8> out
+#^^^^^^^^ source.siox
+#        ^^^^^^^^ source.siox support.type.siox
+#                ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                 ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                  ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                   ^ source.siox
+#                    ^^^ source.siox storage.modifier.direction.siox
+>}
+#^^ source.siox
+>
+>impl SpiControllerDevice {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^^^^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                        ^ source.siox meta.impl.siox
+#                         ^^ source.siox
+>    bus.clock = active;
+#^^^^^^^^^^^^^^ source.siox
+#              ^ source.siox keyword.operator.assignment.siox
+#               ^^^^^^^ source.siox
+#                      ^ source.siox punctuation.terminator.siox
+>    bus.select = not active;
+#^^^^^^^^^^^^^^^ source.siox
+#               ^ source.siox keyword.operator.assignment.siox
+#                ^ source.siox
+#                 ^^^ source.siox keyword.operator.logical.siox
+#                    ^^^^^^^ source.siox
+#                           ^ source.siox punctuation.terminator.siox
+>    write(bus, tx);
+#^^^^ source.siox
+#    ^^^^^ source.siox entity.name.function.siox
+#         ^^^^ source.siox
+#             ^ source.siox punctuation.separator.siox
+#              ^^^^ source.siox
+#                  ^ source.siox punctuation.terminator.siox
+>    rx = read(bus);
+#^^^^^^^ source.siox
+#       ^ source.siox keyword.operator.assignment.siox
+#        ^ source.siox
+#         ^^^^ source.siox entity.name.function.siox
+#             ^^^^^ source.siox
+#                  ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>
+>entity SpiPeripheralDevice {
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^^^^^^^^^ source.siox entity.name.type.entity.siox
+#                          ^^^ source.siox
+>    bus: Spi SpiPeripheral,
+#^^^^^^^^^ source.siox
+#         ^^^ source.siox entity.name.type.siox
+#            ^ source.siox
+#             ^^^^^^^^^^^^^ source.siox entity.name.type.siox
+#                          ^ source.siox punctuation.separator.siox
+>    tx: unsigned<8> in,
+#^^^^^^^^ source.siox
+#        ^^^^^^^^ source.siox support.type.siox
+#                ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                 ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                  ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                   ^ source.siox
+#                    ^^ source.siox storage.modifier.direction.siox
+#                      ^ source.siox punctuation.separator.siox
+>    rx: unsigned<8> out
+#^^^^^^^^ source.siox
+#        ^^^^^^^^ source.siox support.type.siox
+#                ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                 ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                  ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                   ^ source.siox
+#                    ^^^ source.siox storage.modifier.direction.siox
+>}
+#^^ source.siox
+>
+>impl SpiPeripheralDevice {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^^^^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                        ^ source.siox meta.impl.siox
+#                         ^^ source.siox
+>    write(bus, tx);
+#^^^^ source.siox
+#    ^^^^^ source.siox entity.name.function.siox
+#         ^^^^ source.siox
+#             ^ source.siox punctuation.separator.siox
+#              ^^^^ source.siox
+#                  ^ source.siox punctuation.terminator.siox
+>    rx = read(bus);
+#^^^^^^^ source.siox
+#       ^ source.siox keyword.operator.assignment.siox
+#        ^ source.siox
+#         ^^^^ source.siox entity.name.function.siox
+#             ^^^^^ source.siox
+#                  ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>
+>entity SpiLink {
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^^^^ source.siox entity.name.type.entity.siox
+#              ^^^ source.siox
+>    controller_tx: unsigned<8> in,
+#^^^^^^^^^^^^^^^^^^^ source.siox
+#                   ^^^^^^^^ source.siox support.type.siox
+#                           ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                            ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                             ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                              ^ source.siox
+#                               ^^ source.siox storage.modifier.direction.siox
+#                                 ^ source.siox punctuation.separator.siox
+>    peripheral_tx: unsigned<8> in,
+#^^^^^^^^^^^^^^^^^^^ source.siox
+#                   ^^^^^^^^ source.siox support.type.siox
+#                           ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                            ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                             ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                              ^ source.siox
+#                               ^^ source.siox storage.modifier.direction.siox
+#                                 ^ source.siox punctuation.separator.siox
+>    active: Bit in,
+#^^^^^^^^^^^^ source.siox
+#            ^^^ source.siox entity.name.type.siox
+#               ^ source.siox
+#                ^^ source.siox storage.modifier.direction.siox
+#                  ^ source.siox punctuation.separator.siox
+>    controller_rx: unsigned<8> out,
+#^^^^^^^^^^^^^^^^^^^ source.siox
+#                   ^^^^^^^^ source.siox support.type.siox
+#                           ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                            ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                             ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                              ^ source.siox
+#                               ^^^ source.siox storage.modifier.direction.siox
+#                                  ^ source.siox punctuation.separator.siox
+>    peripheral_rx: unsigned<8> out,
+#^^^^^^^^^^^^^^^^^^^ source.siox
+#                   ^^^^^^^^ source.siox support.type.siox
+#                           ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                            ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                             ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                              ^ source.siox
+#                               ^^^ source.siox storage.modifier.direction.siox
+#                                  ^ source.siox punctuation.separator.siox
+>    selected: Bit out
+#^^^^^^^^^^^^^^ source.siox
+#              ^^^ source.siox entity.name.type.siox
+#                 ^ source.siox
+#                  ^^^ source.siox storage.modifier.direction.siox
+>}
+#^^ source.siox
+>
+>impl SpiLink {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#            ^ source.siox meta.impl.siox
+#             ^^ source.siox
+>    let wire: Spi;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^ source.siox
+#              ^^^ source.siox entity.name.type.siox
+#                 ^ source.siox punctuation.terminator.siox
+>    let controller: SpiControllerDevice = {
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^^^^ source.siox
+#                    ^^^^^^^^^^^^^^^^^^^ source.siox entity.name.type.siox
+#                                       ^ source.siox
+#                                        ^ source.siox keyword.operator.assignment.siox
+#                                         ^^^ source.siox
+>        .bus = wire,
+#^^^^^^^^^^^^^ source.siox
+#             ^ source.siox keyword.operator.assignment.siox
+#              ^^^^^ source.siox
+#                   ^ source.siox punctuation.separator.siox
+>        .tx = controller_tx,
+#^^^^^^^^^^^^ source.siox
+#            ^ source.siox keyword.operator.assignment.siox
+#             ^^^^^^^^^^^^^^ source.siox
+#                           ^ source.siox punctuation.separator.siox
+>        .active = active,
+#^^^^^^^^^^^^^^^^ source.siox
+#                ^ source.siox keyword.operator.assignment.siox
+#                 ^^^^^^^ source.siox
+#                        ^ source.siox punctuation.separator.siox
+>        .rx = controller_rx,
+#^^^^^^^^^^^^ source.siox
+#            ^ source.siox keyword.operator.assignment.siox
+#             ^^^^^^^^^^^^^^ source.siox
+#                           ^ source.siox punctuation.separator.siox
+>    };
+#^^^^^ source.siox
+#     ^ source.siox punctuation.terminator.siox
+>    let peripheral: SpiPeripheralDevice = {
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^^^^ source.siox
+#                    ^^^^^^^^^^^^^^^^^^^ source.siox entity.name.type.siox
+#                                       ^ source.siox
+#                                        ^ source.siox keyword.operator.assignment.siox
+#                                         ^^^ source.siox
+>        .bus = wire,
+#^^^^^^^^^^^^^ source.siox
+#             ^ source.siox keyword.operator.assignment.siox
+#              ^^^^^ source.siox
+#                   ^ source.siox punctuation.separator.siox
+>        .tx = peripheral_tx,
+#^^^^^^^^^^^^ source.siox
+#            ^ source.siox keyword.operator.assignment.siox
+#             ^^^^^^^^^^^^^^ source.siox
+#                           ^ source.siox punctuation.separator.siox
+>        .rx = peripheral_rx,
+#^^^^^^^^^^^^ source.siox
+#            ^ source.siox keyword.operator.assignment.siox
+#             ^^^^^^^^^^^^^^ source.siox
+#                           ^ source.siox punctuation.separator.siox
+>    };
+#^^^^^ source.siox
+#     ^ source.siox punctuation.terminator.siox
+>    selected = not wire.select;
+#^^^^^^^^^^^^^ source.siox
+#             ^ source.siox keyword.operator.assignment.siox
+#              ^ source.siox
+#               ^^^ source.siox keyword.operator.logical.siox
+#                  ^^^^^^^^^^^^ source.siox
+#                              ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>
+>// I2C endpoints never drive SDA high. Each side contributes a "drive low"
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// intent; the sampled line is high only when neither endpoint pulls it low.
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>struct I2c {
+#^^^^^^ source.siox storage.type.struct.siox
+#      ^ source.siox
+#       ^^^ source.siox entity.name.type.struct.siox
+#          ^^^ source.siox
+>    pub scl: Bit,
+#^^^^ source.siox
+#    ^^^ source.siox storage.modifier.siox
+#       ^^^^^^ source.siox
+#             ^^^ source.siox entity.name.type.siox
+#                ^ source.siox punctuation.separator.siox
+>    pub controller_drive_low: Bit,
+#^^^^ source.siox
+#    ^^^ source.siox storage.modifier.siox
+#       ^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                              ^^^ source.siox entity.name.type.siox
+#                                 ^ source.siox punctuation.separator.siox
+>    pub target_drive_low: Bit
+#^^^^ source.siox
+#    ^^^ source.siox storage.modifier.siox
+#       ^^^^^^^^^^^^^^^^^^^ source.siox
+#                          ^^^ source.siox entity.name.type.siox
+>}
+#^^ source.siox
+>
+>view I2cController for I2c {
+#^^^^ source.siox meta.view.siox storage.type.view.siox
+#    ^ source.siox meta.view.siox
+#     ^^^^^^^^^^^^^ source.siox meta.view.siox entity.name.type.view.siox
+#                  ^ source.siox meta.view.siox
+#                   ^^^ source.siox meta.view.siox keyword.other.for.siox
+#                      ^ source.siox meta.view.siox
+#                       ^^^ source.siox meta.view.siox entity.name.type.siox
+#                          ^ source.siox meta.view.siox
+#                           ^^ source.siox
+>    scl out,
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.modifier.direction.siox
+#           ^ source.siox punctuation.separator.siox
+>    controller_drive_low out,
+#^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                         ^^^ source.siox storage.modifier.direction.siox
+#                            ^ source.siox punctuation.separator.siox
+>    target_drive_low in
+#^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                     ^^ source.siox storage.modifier.direction.siox
+>}
+#^^ source.siox
+>
+>view I2cTarget for I2c {
+#^^^^ source.siox meta.view.siox storage.type.view.siox
+#    ^ source.siox meta.view.siox
+#     ^^^^^^^^^ source.siox meta.view.siox entity.name.type.view.siox
+#              ^ source.siox meta.view.siox
+#               ^^^ source.siox meta.view.siox keyword.other.for.siox
+#                  ^ source.siox meta.view.siox
+#                   ^^^ source.siox meta.view.siox entity.name.type.siox
+#                      ^ source.siox meta.view.siox
+#                       ^^ source.siox
+>    scl in,
+#^^^^^^^^ source.siox
+#        ^^ source.siox storage.modifier.direction.siox
+#          ^ source.siox punctuation.separator.siox
+>    controller_drive_low in,
+#^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                         ^^ source.siox storage.modifier.direction.siox
+#                           ^ source.siox punctuation.separator.siox
+>    target_drive_low out
+#^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                     ^^^ source.siox storage.modifier.direction.siox
+>}
+#^^ source.siox
+>
+>impl Writable<Bit> for I2c I2cController {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#             ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#              ^^^ source.siox meta.impl.siox meta.generic.siox entity.name.type.siox
+#                 ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                  ^ source.siox meta.impl.siox
+#                   ^^^ source.siox meta.impl.siox keyword.other.for.siox
+#                      ^ source.siox meta.impl.siox
+#                       ^^^ source.siox meta.impl.siox entity.name.type.siox
+#                          ^ source.siox meta.impl.siox
+#                           ^^^^^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                                        ^ source.siox meta.impl.siox
+#                                         ^^ source.siox
+>    fn write(drive_low: Bit) {
+#^^^^ source.siox
+#    ^^ source.siox storage.type.function.siox
+#      ^ source.siox
+#       ^^^^^ source.siox entity.name.function.siox
+#            ^^^^^^^^^^^^ source.siox
+#                        ^^^ source.siox entity.name.type.siox
+#                           ^^^^ source.siox
+>        self.controller_drive_low = drive_low;
+#^^^^^^^^ source.siox
+#        ^^^^ source.siox variable.language.self.siox
+#            ^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                                  ^ source.siox keyword.operator.assignment.siox
+#                                   ^^^^^^^^^^ source.siox
+#                                             ^ source.siox punctuation.terminator.siox
+>    }
+#^^^^^^ source.siox
+>}
+#^^ source.siox
+>
+>impl Readable<Bit> for I2c I2cController {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#             ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#              ^^^ source.siox meta.impl.siox meta.generic.siox entity.name.type.siox
+#                 ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                  ^ source.siox meta.impl.siox
+#                   ^^^ source.siox meta.impl.siox keyword.other.for.siox
+#                      ^ source.siox meta.impl.siox
+#                       ^^^ source.siox meta.impl.siox entity.name.type.siox
+#                          ^ source.siox meta.impl.siox
+#                           ^^^^^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                                        ^ source.siox meta.impl.siox
+#                                         ^^ source.siox
+>    fn read() -> Bit {
+#^^^^ source.siox
+#    ^^ source.siox storage.type.function.siox
+#      ^ source.siox
+#       ^^^^ source.siox entity.name.function.siox
+#           ^^^ source.siox
+#              ^^ source.siox keyword.operator.arrow.skinny.siox
+#                ^ source.siox
+#                 ^^^ source.siox entity.name.type.siox
+#                    ^^^ source.siox
+>        return not (self.controller_drive_low or self.target_drive_low);
+#^^^^^^^^ source.siox
+#        ^^^^^^ source.siox keyword.control.siox
+#              ^ source.siox
+#               ^^^ source.siox keyword.operator.logical.siox
+#                  ^^ source.siox
+#                    ^^^^ source.siox variable.language.self.siox
+#                        ^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                                              ^^ source.siox keyword.operator.logical.siox
+#                                                ^ source.siox
+#                                                 ^^^^ source.siox variable.language.self.siox
+#                                                     ^^^^^^^^^^^^^^^^^^ source.siox
+#                                                                       ^ source.siox punctuation.terminator.siox
+>    }
+#^^^^^^ source.siox
+>}
+#^^ source.siox
+>
+>impl Writable<Bit> for I2c I2cTarget {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#             ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#              ^^^ source.siox meta.impl.siox meta.generic.siox entity.name.type.siox
+#                 ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                  ^ source.siox meta.impl.siox
+#                   ^^^ source.siox meta.impl.siox keyword.other.for.siox
+#                      ^ source.siox meta.impl.siox
+#                       ^^^ source.siox meta.impl.siox entity.name.type.siox
+#                          ^ source.siox meta.impl.siox
+#                           ^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                                    ^ source.siox meta.impl.siox
+#                                     ^^ source.siox
+>    fn write(drive_low: Bit) {
+#^^^^ source.siox
+#    ^^ source.siox storage.type.function.siox
+#      ^ source.siox
+#       ^^^^^ source.siox entity.name.function.siox
+#            ^^^^^^^^^^^^ source.siox
+#                        ^^^ source.siox entity.name.type.siox
+#                           ^^^^ source.siox
+>        self.target_drive_low = drive_low;
+#^^^^^^^^ source.siox
+#        ^^^^ source.siox variable.language.self.siox
+#            ^^^^^^^^^^^^^^^^^^ source.siox
+#                              ^ source.siox keyword.operator.assignment.siox
+#                               ^^^^^^^^^^ source.siox
+#                                         ^ source.siox punctuation.terminator.siox
+>    }
+#^^^^^^ source.siox
+>}
+#^^ source.siox
+>
+>impl Readable<Bit> for I2c I2cTarget {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#             ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#              ^^^ source.siox meta.impl.siox meta.generic.siox entity.name.type.siox
+#                 ^ source.siox meta.impl.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                  ^ source.siox meta.impl.siox
+#                   ^^^ source.siox meta.impl.siox keyword.other.for.siox
+#                      ^ source.siox meta.impl.siox
+#                       ^^^ source.siox meta.impl.siox entity.name.type.siox
+#                          ^ source.siox meta.impl.siox
+#                           ^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                                    ^ source.siox meta.impl.siox
+#                                     ^^ source.siox
+>    fn read() -> Bit {
+#^^^^ source.siox
+#    ^^ source.siox storage.type.function.siox
+#      ^ source.siox
+#       ^^^^ source.siox entity.name.function.siox
+#           ^^^ source.siox
+#              ^^ source.siox keyword.operator.arrow.skinny.siox
+#                ^ source.siox
+#                 ^^^ source.siox entity.name.type.siox
+#                    ^^^ source.siox
+>        return not (self.controller_drive_low or self.target_drive_low);
+#^^^^^^^^ source.siox
+#        ^^^^^^ source.siox keyword.control.siox
+#              ^ source.siox
+#               ^^^ source.siox keyword.operator.logical.siox
+#                  ^^ source.siox
+#                    ^^^^ source.siox variable.language.self.siox
+#                        ^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                                              ^^ source.siox keyword.operator.logical.siox
+#                                                ^ source.siox
+#                                                 ^^^^ source.siox variable.language.self.siox
+#                                                     ^^^^^^^^^^^^^^^^^^ source.siox
+#                                                                       ^ source.siox punctuation.terminator.siox
+>    }
+#^^^^^^ source.siox
+>}
+#^^ source.siox
+>
+>entity I2cControllerDevice {
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^^^^^^^^^ source.siox entity.name.type.entity.siox
+#                          ^^^ source.siox
+>    bus: I2c I2cController,
+#^^^^^^^^^ source.siox
+#         ^^^ source.siox entity.name.type.siox
+#            ^ source.siox
+#             ^^^^^^^^^^^^^ source.siox entity.name.type.siox
+#                          ^ source.siox punctuation.separator.siox
+>    drive_low: Bit in,
+#^^^^^^^^^^^^^^^ source.siox
+#               ^^^ source.siox entity.name.type.siox
+#                  ^ source.siox
+#                   ^^ source.siox storage.modifier.direction.siox
+#                     ^ source.siox punctuation.separator.siox
+>    clock: Bit in,
+#^^^^^^^^^^^ source.siox
+#           ^^^ source.siox entity.name.type.siox
+#              ^ source.siox
+#               ^^ source.siox storage.modifier.direction.siox
+#                 ^ source.siox punctuation.separator.siox
+>    sampled_sda: Bit out
+#^^^^^^^^^^^^^^^^^ source.siox
+#                 ^^^ source.siox entity.name.type.siox
+#                    ^ source.siox
+#                     ^^^ source.siox storage.modifier.direction.siox
+>}
+#^^ source.siox
+>
+>impl I2cControllerDevice {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^^^^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                        ^ source.siox meta.impl.siox
+#                         ^^ source.siox
+>    bus.scl = clock;
+#^^^^^^^^^^^^ source.siox
+#            ^ source.siox keyword.operator.assignment.siox
+#             ^^^^^^ source.siox
+#                   ^ source.siox punctuation.terminator.siox
+>    write(bus, drive_low);
+#^^^^ source.siox
+#    ^^^^^ source.siox entity.name.function.siox
+#         ^^^^ source.siox
+#             ^ source.siox punctuation.separator.siox
+#              ^^^^^^^^^^^ source.siox
+#                         ^ source.siox punctuation.terminator.siox
+>    sampled_sda = read(bus);
+#^^^^^^^^^^^^^^^^ source.siox
+#                ^ source.siox keyword.operator.assignment.siox
+#                 ^ source.siox
+#                  ^^^^ source.siox entity.name.function.siox
+#                      ^^^^^ source.siox
+#                           ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>
+>entity I2cTargetDevice {
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^^^^^ source.siox entity.name.type.entity.siox
+#                      ^^^ source.siox
+>    bus: I2c I2cTarget,
+#^^^^^^^^^ source.siox
+#         ^^^ source.siox entity.name.type.siox
+#            ^ source.siox
+#             ^^^^^^^^^ source.siox entity.name.type.siox
+#                      ^ source.siox punctuation.separator.siox
+>    drive_low: Bit in,
+#^^^^^^^^^^^^^^^ source.siox
+#               ^^^ source.siox entity.name.type.siox
+#                  ^ source.siox
+#                   ^^ source.siox storage.modifier.direction.siox
+#                     ^ source.siox punctuation.separator.siox
+>    sampled_sda: Bit out
+#^^^^^^^^^^^^^^^^^ source.siox
+#                 ^^^ source.siox entity.name.type.siox
+#                    ^ source.siox
+#                     ^^^ source.siox storage.modifier.direction.siox
+>}
+#^^ source.siox
+>
+>impl I2cTargetDevice {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                    ^ source.siox meta.impl.siox
+#                     ^^ source.siox
+>    write(bus, drive_low);
+#^^^^ source.siox
+#    ^^^^^ source.siox entity.name.function.siox
+#         ^^^^ source.siox
+#             ^ source.siox punctuation.separator.siox
+#              ^^^^^^^^^^^ source.siox
+#                         ^ source.siox punctuation.terminator.siox
+>    sampled_sda = read(bus);
+#^^^^^^^^^^^^^^^^ source.siox
+#                ^ source.siox keyword.operator.assignment.siox
+#                 ^ source.siox
+#                  ^^^^ source.siox entity.name.function.siox
+#                      ^^^^^ source.siox
+#                           ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>
+>entity I2cLink {
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^^^^ source.siox entity.name.type.entity.siox
+#              ^^^ source.siox
+>    controller_drive_low: Bit in,
+#^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                          ^^^ source.siox entity.name.type.siox
+#                             ^ source.siox
+#                              ^^ source.siox storage.modifier.direction.siox
+#                                ^ source.siox punctuation.separator.siox
+>    target_drive_low: Bit in,
+#^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                      ^^^ source.siox entity.name.type.siox
+#                         ^ source.siox
+#                          ^^ source.siox storage.modifier.direction.siox
+#                            ^ source.siox punctuation.separator.siox
+>    clock: Bit in,
+#^^^^^^^^^^^ source.siox
+#           ^^^ source.siox entity.name.type.siox
+#              ^ source.siox
+#               ^^ source.siox storage.modifier.direction.siox
+#                 ^ source.siox punctuation.separator.siox
+>    controller_sample: Bit out,
+#^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                       ^^^ source.siox entity.name.type.siox
+#                          ^ source.siox
+#                           ^^^ source.siox storage.modifier.direction.siox
+#                              ^ source.siox punctuation.separator.siox
+>    target_sample: Bit out
+#^^^^^^^^^^^^^^^^^^^ source.siox
+#                   ^^^ source.siox entity.name.type.siox
+#                      ^ source.siox
+#                       ^^^ source.siox storage.modifier.direction.siox
+>}
+#^^ source.siox
+>
+>impl I2cLink {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#            ^ source.siox meta.impl.siox
+#             ^^ source.siox
+>    let wire: I2c;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^ source.siox
+#              ^^^ source.siox entity.name.type.siox
+#                 ^ source.siox punctuation.terminator.siox
+>    let controller: I2cControllerDevice = {
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^^^^ source.siox
+#                    ^^^^^^^^^^^^^^^^^^^ source.siox entity.name.type.siox
+#                                       ^ source.siox
+#                                        ^ source.siox keyword.operator.assignment.siox
+#                                         ^^^ source.siox
+>        .bus = wire,
+#^^^^^^^^^^^^^ source.siox
+#             ^ source.siox keyword.operator.assignment.siox
+#              ^^^^^ source.siox
+#                   ^ source.siox punctuation.separator.siox
+>        .drive_low = controller_drive_low,
+#^^^^^^^^^^^^^^^^^^^ source.siox
+#                   ^ source.siox keyword.operator.assignment.siox
+#                    ^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                                         ^ source.siox punctuation.separator.siox
+>        .clock = clock,
+#^^^^^^^^^^^^^^^ source.siox
+#               ^ source.siox keyword.operator.assignment.siox
+#                ^^^^^^ source.siox
+#                      ^ source.siox punctuation.separator.siox
+>        .sampled_sda = controller_sample,
+#^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                     ^ source.siox keyword.operator.assignment.siox
+#                      ^^^^^^^^^^^^^^^^^^ source.siox
+#                                        ^ source.siox punctuation.separator.siox
+>    };
+#^^^^^ source.siox
+#     ^ source.siox punctuation.terminator.siox
+>    let target: I2cTargetDevice = {
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^ source.siox
+#                ^^^^^^^^^^^^^^^ source.siox entity.name.type.siox
+#                               ^ source.siox
+#                                ^ source.siox keyword.operator.assignment.siox
+#                                 ^^^ source.siox
+>        .bus = wire,
+#^^^^^^^^^^^^^ source.siox
+#             ^ source.siox keyword.operator.assignment.siox
+#              ^^^^^ source.siox
+#                   ^ source.siox punctuation.separator.siox
+>        .drive_low = target_drive_low,
+#^^^^^^^^^^^^^^^^^^^ source.siox
+#                   ^ source.siox keyword.operator.assignment.siox
+#                    ^^^^^^^^^^^^^^^^^ source.siox
+#                                     ^ source.siox punctuation.separator.siox
+>        .sampled_sda = target_sample,
+#^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                     ^ source.siox keyword.operator.assignment.siox
+#                      ^^^^^^^^^^^^^^ source.siox
+#                                    ^ source.siox punctuation.separator.siox
+>    };
+#^^^^^ source.siox
+#     ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>
+>#[test]
+#^ source.siox meta.attribute.siox punctuation.definition.attribute.siox
+# ^ source.siox meta.attribute.siox punctuation.definition.attribute.begin.siox
+#  ^^^^ source.siox meta.attribute.siox entity.other.attribute-name.siox
+#      ^ source.siox meta.attribute.siox punctuation.definition.attribute.end.siox
+>entity ProtocolViewTraitsTest {}
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^^^^^^^^^^^^ source.siox entity.name.type.entity.siox
+#                             ^^^^ source.siox
+>
+>impl ProtocolViewTraitsTest {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^^^^^^^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                           ^ source.siox meta.impl.siox
+#                            ^^ source.siox
+>    let spi_controller_tx: unsigned<8>;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^^^^^^^^^^^ source.siox
+#                           ^^^^^^^^ source.siox support.type.siox
+#                                   ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                                    ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                                     ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                                      ^ source.siox punctuation.terminator.siox
+>    let spi_peripheral_tx: unsigned<8>;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^^^^^^^^^^^ source.siox
+#                           ^^^^^^^^ source.siox support.type.siox
+#                                   ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                                    ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                                     ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                                      ^ source.siox punctuation.terminator.siox
+>    let spi_active: Bit;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^^^^ source.siox
+#                    ^^^ source.siox entity.name.type.siox
+#                       ^ source.siox punctuation.terminator.siox
+>    let spi_controller_rx: unsigned<8>;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^^^^^^^^^^^ source.siox
+#                           ^^^^^^^^ source.siox support.type.siox
+#                                   ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                                    ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                                     ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                                      ^ source.siox punctuation.terminator.siox
+>    let spi_peripheral_rx: unsigned<8>;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^^^^^^^^^^^ source.siox
+#                           ^^^^^^^^ source.siox support.type.siox
+#                                   ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                                    ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                                     ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                                      ^ source.siox punctuation.terminator.siox
+>    let spi_selected: Bit;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^^^^^^ source.siox
+#                      ^^^ source.siox entity.name.type.siox
+#                         ^ source.siox punctuation.terminator.siox
+>    let spi: SpiLink = {
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^ source.siox
+#             ^^^^^^^ source.siox entity.name.type.siox
+#                    ^ source.siox
+#                     ^ source.siox keyword.operator.assignment.siox
+#                      ^^^ source.siox
+>        .controller_tx = spi_controller_tx,
+#^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                       ^ source.siox keyword.operator.assignment.siox
+#                        ^^^^^^^^^^^^^^^^^^ source.siox
+#                                          ^ source.siox punctuation.separator.siox
+>        .peripheral_tx = spi_peripheral_tx,
+#^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                       ^ source.siox keyword.operator.assignment.siox
+#                        ^^^^^^^^^^^^^^^^^^ source.siox
+#                                          ^ source.siox punctuation.separator.siox
+>        .active = spi_active,
+#^^^^^^^^^^^^^^^^ source.siox
+#                ^ source.siox keyword.operator.assignment.siox
+#                 ^^^^^^^^^^^ source.siox
+#                            ^ source.siox punctuation.separator.siox
+>        .controller_rx = spi_controller_rx,
+#^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                       ^ source.siox keyword.operator.assignment.siox
+#                        ^^^^^^^^^^^^^^^^^^ source.siox
+#                                          ^ source.siox punctuation.separator.siox
+>        .peripheral_rx = spi_peripheral_rx,
+#^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                       ^ source.siox keyword.operator.assignment.siox
+#                        ^^^^^^^^^^^^^^^^^^ source.siox
+#                                          ^ source.siox punctuation.separator.siox
+>        .selected = spi_selected,
+#^^^^^^^^^^^^^^^^^^ source.siox
+#                  ^ source.siox keyword.operator.assignment.siox
+#                   ^^^^^^^^^^^^^ source.siox
+#                                ^ source.siox punctuation.separator.siox
+>    };
+#^^^^^ source.siox
+#     ^ source.siox punctuation.terminator.siox
+>
+>    let i2c_controller_drive_low: Bit;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                                  ^^^ source.siox entity.name.type.siox
+#                                     ^ source.siox punctuation.terminator.siox
+>    let i2c_target_drive_low: Bit;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                              ^^^ source.siox entity.name.type.siox
+#                                 ^ source.siox punctuation.terminator.siox
+>    let i2c_clock: Bit;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^^^ source.siox
+#                   ^^^ source.siox entity.name.type.siox
+#                      ^ source.siox punctuation.terminator.siox
+>    let i2c_controller_sample: Bit;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                               ^^^ source.siox entity.name.type.siox
+#                                  ^ source.siox punctuation.terminator.siox
+>    let i2c_target_sample: Bit;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^^^^^^^^^^^^^^^ source.siox
+#                           ^^^ source.siox entity.name.type.siox
+#                              ^ source.siox punctuation.terminator.siox
+>    let i2c: I2cLink = {
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^ source.siox
+#             ^^^^^^^ source.siox entity.name.type.siox
+#                    ^ source.siox
+#                     ^ source.siox keyword.operator.assignment.siox
+#                      ^^^ source.siox
+>        .controller_drive_low = i2c_controller_drive_low,
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                              ^ source.siox keyword.operator.assignment.siox
+#                               ^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                                                        ^ source.siox punctuation.separator.siox
+>        .target_drive_low = i2c_target_drive_low,
+#^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                          ^ source.siox keyword.operator.assignment.siox
+#                           ^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                                                ^ source.siox punctuation.separator.siox
+>        .clock = i2c_clock,
+#^^^^^^^^^^^^^^^ source.siox
+#               ^ source.siox keyword.operator.assignment.siox
+#                ^^^^^^^^^^ source.siox
+#                          ^ source.siox punctuation.separator.siox
+>        .controller_sample = i2c_controller_sample,
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                           ^ source.siox keyword.operator.assignment.siox
+#                            ^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                                                  ^ source.siox punctuation.separator.siox
+>        .target_sample = i2c_target_sample,
+#^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                       ^ source.siox keyword.operator.assignment.siox
+#                        ^^^^^^^^^^^^^^^^^^ source.siox
+#                                          ^ source.siox punctuation.separator.siox
+>    };
+#^^^^^ source.siox
+#     ^ source.siox punctuation.terminator.siox
+>
+>    spi_controller_tx = 0xA5;
+#^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                      ^ source.siox keyword.operator.assignment.siox
+#                       ^ source.siox
+#                        ^^^^ source.siox constant.numeric.hex.siox
+#                            ^ source.siox punctuation.terminator.siox
+>    spi_peripheral_tx = 0x3C;
+#^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                      ^ source.siox keyword.operator.assignment.siox
+#                       ^ source.siox
+#                        ^^^^ source.siox constant.numeric.hex.siox
+#                            ^ source.siox punctuation.terminator.siox
+>    spi_active = '1';
+#^^^^^^^^^^^^^^^ source.siox
+#               ^ source.siox keyword.operator.assignment.siox
+#                ^ source.siox
+#                 ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                  ^ source.siox string.quoted.single.char.siox
+#                   ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                    ^ source.siox punctuation.terminator.siox
+>    i2c_controller_drive_low = '0';
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                             ^ source.siox keyword.operator.assignment.siox
+#                              ^ source.siox
+#                               ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                ^ source.siox string.quoted.single.char.siox
+#                                 ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                  ^ source.siox punctuation.terminator.siox
+>    i2c_target_drive_low = '0';
+#^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                         ^ source.siox keyword.operator.assignment.siox
+#                          ^ source.siox
+#                           ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                            ^ source.siox string.quoted.single.char.siox
+#                             ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                              ^ source.siox punctuation.terminator.siox
+>    i2c_clock = '1';
+#^^^^^^^^^^^^^^ source.siox
+#              ^ source.siox keyword.operator.assignment.siox
+#               ^ source.siox
+#                ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                 ^ source.siox string.quoted.single.char.siox
+#                  ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                   ^ source.siox punctuation.terminator.siox
+>    await 1ns;
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^ source.siox
+#          ^ source.siox constant.numeric.integer.siox
+#           ^^ source.siox keyword.other.unit.siox
+#             ^ source.siox punctuation.terminator.siox
+>
+>    assert!(spi_controller_rx == 0x3C, "SPI controller reads the peripheral lane");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^^^^^^^^ source.siox
+#                              ^^ source.siox keyword.operator.comparison.siox
+#                                ^ source.siox
+#                                 ^^^^ source.siox constant.numeric.hex.siox
+#                                     ^ source.siox punctuation.separator.siox
+#                                      ^ source.siox
+#                                       ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                                ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                                 ^ source.siox
+#                                                                                  ^ source.siox punctuation.terminator.siox
+>    assert!(spi_peripheral_rx == 0xA5, "SPI peripheral reads the controller lane");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^^^^^^^^ source.siox
+#                              ^^ source.siox keyword.operator.comparison.siox
+#                                ^ source.siox
+#                                 ^^^^ source.siox constant.numeric.hex.siox
+#                                     ^ source.siox punctuation.separator.siox
+#                                      ^ source.siox
+#                                       ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                                ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                                 ^ source.siox
+#                                                                                  ^ source.siox punctuation.terminator.siox
+>    assert!(spi_selected == '1', "SPI controller view drives select");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^^^ source.siox
+#                         ^^ source.siox keyword.operator.comparison.siox
+#                           ^ source.siox
+#                            ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                             ^ source.siox string.quoted.single.char.siox
+#                              ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                               ^ source.siox punctuation.separator.siox
+#                                ^ source.siox
+#                                 ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                   ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                    ^ source.siox
+#                                                                     ^ source.siox punctuation.terminator.siox
+>    assert!(i2c_controller_sample == '1', "released I2C SDA is high at controller");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                                  ^^ source.siox keyword.operator.comparison.siox
+#                                    ^ source.siox
+#                                     ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                      ^ source.siox string.quoted.single.char.siox
+#                                       ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                        ^ source.siox punctuation.separator.siox
+#                                         ^ source.siox
+#                                          ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                                 ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                                  ^ source.siox
+#                                                                                   ^ source.siox punctuation.terminator.siox
+>    assert!(i2c_target_sample == '1', "released I2C SDA is high at target");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^^^^^^^^ source.siox
+#                              ^^ source.siox keyword.operator.comparison.siox
+#                                ^ source.siox
+#                                 ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                  ^ source.siox string.quoted.single.char.siox
+#                                   ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                    ^ source.siox punctuation.separator.siox
+#                                     ^ source.siox
+#                                      ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                         ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                          ^ source.siox
+#                                                                           ^ source.siox punctuation.terminator.siox
+>
+>    spi_controller_tx = 0x12;
+#^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                      ^ source.siox keyword.operator.assignment.siox
+#                       ^ source.siox
+#                        ^^^^ source.siox constant.numeric.hex.siox
+#                            ^ source.siox punctuation.terminator.siox
+>    spi_peripheral_tx = 0xE7;
+#^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                      ^ source.siox keyword.operator.assignment.siox
+#                       ^ source.siox
+#                        ^^^^ source.siox constant.numeric.hex.siox
+#                            ^ source.siox punctuation.terminator.siox
+>    spi_active = '0';
+#^^^^^^^^^^^^^^^ source.siox
+#               ^ source.siox keyword.operator.assignment.siox
+#                ^ source.siox
+#                 ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                  ^ source.siox string.quoted.single.char.siox
+#                   ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                    ^ source.siox punctuation.terminator.siox
+>    i2c_target_drive_low = '1';
+#^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                         ^ source.siox keyword.operator.assignment.siox
+#                          ^ source.siox
+#                           ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                            ^ source.siox string.quoted.single.char.siox
+#                             ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                              ^ source.siox punctuation.terminator.siox
+>    await 1ns;
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^ source.siox
+#          ^ source.siox constant.numeric.integer.siox
+#           ^^ source.siox keyword.other.unit.siox
+#             ^ source.siox punctuation.terminator.siox
+>
+>    assert!(spi_controller_rx == 0xE7, "SPI Readable follows updated peripheral data");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^^^^^^^^ source.siox
+#                              ^^ source.siox keyword.operator.comparison.siox
+#                                ^ source.siox
+#                                 ^^^^ source.siox constant.numeric.hex.siox
+#                                     ^ source.siox punctuation.separator.siox
+#                                      ^ source.siox
+#                                       ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                                    ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                                     ^ source.siox
+#                                                                                      ^ source.siox punctuation.terminator.siox
+>    assert!(spi_peripheral_rx == 0x12, "SPI Writable follows updated controller data");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^^^^^^^^ source.siox
+#                              ^^ source.siox keyword.operator.comparison.siox
+#                                ^ source.siox
+#                                 ^^^^ source.siox constant.numeric.hex.siox
+#                                     ^ source.siox punctuation.separator.siox
+#                                      ^ source.siox
+#                                       ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                                    ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                                     ^ source.siox
+#                                                                                      ^ source.siox punctuation.terminator.siox
+>    assert!(spi_selected == '0', "SPI select follows the controller role");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^^^ source.siox
+#                         ^^ source.siox keyword.operator.comparison.siox
+#                           ^ source.siox
+#                            ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                             ^ source.siox string.quoted.single.char.siox
+#                              ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                               ^ source.siox punctuation.separator.siox
+#                                ^ source.siox
+#                                 ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                        ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                         ^ source.siox
+#                                                                          ^ source.siox punctuation.terminator.siox
+>    assert!(i2c_controller_sample == '0', "I2C target can pull SDA low");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                                  ^^ source.siox keyword.operator.comparison.siox
+#                                    ^ source.siox
+#                                     ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                      ^ source.siox string.quoted.single.char.siox
+#                                       ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                        ^ source.siox punctuation.separator.siox
+#                                         ^ source.siox
+#                                          ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                      ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                       ^ source.siox
+#                                                                        ^ source.siox punctuation.terminator.siox
+>    assert!(i2c_target_sample == '0', "all I2C endpoints observe the low line");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^^^^^^^^ source.siox
+#                              ^^ source.siox keyword.operator.comparison.siox
+#                                ^ source.siox
+#                                 ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                  ^ source.siox string.quoted.single.char.siox
+#                                   ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                    ^ source.siox punctuation.separator.siox
+#                                     ^ source.siox
+#                                      ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                             ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                              ^ source.siox
+#                                                                               ^ source.siox punctuation.terminator.siox
+>
+>    i2c_target_drive_low = '0';
+#^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                         ^ source.siox keyword.operator.assignment.siox
+#                          ^ source.siox
+#                           ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                            ^ source.siox string.quoted.single.char.siox
+#                             ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                              ^ source.siox punctuation.terminator.siox
+>    i2c_controller_drive_low = '1';
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                             ^ source.siox keyword.operator.assignment.siox
+#                              ^ source.siox
+#                               ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                ^ source.siox string.quoted.single.char.siox
+#                                 ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                  ^ source.siox punctuation.terminator.siox
+>    await 1ns;
+#^^^^ source.siox
+#    ^^^^^ source.siox keyword.control.siox
+#         ^ source.siox
+#          ^ source.siox constant.numeric.integer.siox
+#           ^^ source.siox keyword.other.unit.siox
+#             ^ source.siox punctuation.terminator.siox
+>
+>    assert!(i2c_controller_sample == '0', "I2C controller can pull SDA low");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                                  ^^ source.siox keyword.operator.comparison.siox
+#                                    ^ source.siox
+#                                     ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                      ^ source.siox string.quoted.single.char.siox
+#                                       ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                        ^ source.siox punctuation.separator.siox
+#                                         ^ source.siox
+#                                          ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                          ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                           ^ source.siox
+#                                                                            ^ source.siox punctuation.terminator.siox
+>    assert!(i2c_target_sample == '0', "target observes the controller pull-down");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^^^^^^^^^^^^^^^^ source.siox
+#                              ^^ source.siox keyword.operator.comparison.siox
+#                                ^ source.siox
+#                                 ^ source.siox string.quoted.single.char.siox punctuation.definition.string.begin.siox
+#                                  ^ source.siox string.quoted.single.char.siox
+#                                   ^ source.siox string.quoted.single.char.siox punctuation.definition.string.end.siox
+#                                    ^ source.siox punctuation.separator.siox
+#                                     ^ source.siox
+#                                      ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                                                               ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                                                ^ source.siox
+#                                                                                 ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>

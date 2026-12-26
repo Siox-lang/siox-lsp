@@ -1,0 +1,238 @@
+{
+  "name": "siox",
+  "displayName": "siox",
+  "description": "The siox hardware description language: highlighting, snippets, compiler problems and the siox-lsp language server",
+  "version": "0.1.0",
+  "publisher": "siox-lang",
+  "license": "MIT OR Apache-2.0",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Siox-lang/siox-lsp.git",
+    "directory": "editors/vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/Siox-lang/siox-lsp/issues"
+  },
+  "icon": "icon.png",
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Linters",
+    "Formatters"
+  ],
+  "keywords": [
+    "siox",
+    "hdl",
+    "hardware",
+    "fpga",
+    "language server"
+  ],
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "main": "./out/main.js",
+  "activationEvents": [
+    "onLanguage:siox"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "The language server reads the files of a workspace and is not a sandbox. In Restricted Mode only highlighting and snippets work."
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "The language server needs files on the local disk. In a virtual workspace only highlighting and snippets work."
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "siox",
+        "aliases": [
+          "siox",
+          "Siox"
+        ],
+        "extensions": [
+          ".siox"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "siox",
+        "scopeName": "source.siox",
+        "path": "./syntaxes/siox.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "siox",
+        "path": "./snippets/siox.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "siox.restartServer",
+        "title": "Restart Server",
+        "category": "siox"
+      },
+      {
+        "command": "siox.showServerVersion",
+        "title": "Show Server Version",
+        "category": "siox"
+      },
+      {
+        "command": "siox.openLogs",
+        "title": "Open Logs",
+        "category": "siox"
+      }
+    ],
+    "configuration": {
+      "title": "siox",
+      "properties": {
+        "siox.server.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Path of the `siox-lsp` binary. Empty: the one in the extension's `server` folder if there is one, then `siox-lsp` on `PATH`. `${workspaceFolder}` and a leading `~/` are replaced."
+        },
+        "siox.server.extraArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "machine-overridable",
+          "markdownDescription": "Arguments added after `--stdio` and `--std`."
+        },
+        "siox.server.extraEnv": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "scope": "machine-overridable",
+          "markdownDescription": "Environment variables for the server, added to those of the editor. `SIOX_CACHE_DIR` sets where the checked `core` and `std` are kept (default `~/.cache/siox`; empty turns it off)."
+        },
+        "siox.std.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "The standard library: `sioxc`'s `std` directory, or a compiler checkout that has `std` and `core` in it. They must be of the compiler revision the server was built with. Passed as `--std`. Empty: the `std` next to a server in the extension's `server` folder, else `std` in the workspace folder. `${workspaceFolder}` and a leading `~/` are replaced."
+        },
+        "siox.packages": {
+          "type": "array",
+          "default": [],
+          "scope": "resource",
+          "markdownDescription": "Compiled libraries of each package, for a project that Wafer did not build. In a Wafer project leave this empty: the server reads `target/siox-packages.json`, which `wafer check`, `build` and `test` write. A package here comes before that file; for a document the innermost `directory` counts. `${workspaceFolder}` and a leading `~/` are replaced, and every path must then be absolute.",
+          "items": {
+            "type": "object",
+            "required": [
+              "directory"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "directory": {
+                "type": "string",
+                "markdownDescription": "The documents below this directory are compiled with this entry."
+              },
+              "libraries": {
+                "type": "array",
+                "markdownDescription": "As `sioxc --extern NAME=PATH`: a library compiled with `--emit metadata`.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "path"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "libraryDirectories": {
+                "type": "array",
+                "markdownDescription": "As `sioxc -L dependency=DIR`.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "cfg": {
+                "type": "array",
+                "markdownDescription": "As `sioxc --cfg`, for example `feature=\"fast\"`.",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "siox.trace.server": {
+          "type": "string",
+          "enum": [
+            "messages",
+            "verbose"
+          ],
+          "default": "messages",
+          "scope": "window",
+          "markdownDescription": "How much of the protocol is traced. The trace goes to the *siox Language Server* output channel when its log level is *Trace* (command *Developer: Set Log Level…*)."
+        }
+      }
+    },
+    "problemMatchers": [
+      {
+        "name": "sioxc",
+        "owner": "sioxc",
+        "source": "sioxc",
+        "fileLocation": [
+          "autoDetect",
+          "${cwd}"
+        ],
+        "pattern": [
+          {
+            "regexp": "^(error|warning)(?:\\[([^\\]]+)\\])?: (.*)$",
+            "severity": 1,
+            "code": 2,
+            "message": 3
+          },
+          {
+            "regexp": "^\\s+--> (.*):(\\d+):(\\d+)$",
+            "file": 1,
+            "line": 2,
+            "column": 3
+          }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "node --test out/test/unit.test.js",
+    "test:grammar": "vscode-tmgrammar-test \"test/grammar/assert/*.siox\" && vscode-tmgrammar-snap \"test/grammar/snap/*.siox\"",
+    "test:integration": "node out/test/runTest.js",
+    "test:light": "bun run build && bun run typecheck && bun run test:unit && bun run test:grammar",
+    "test": "bun run test:light && bun run test:integration",
+    "package": "node build.mjs --minify && vsce package --no-dependencies --skip-license"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/vscode": "1.91.0",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vscode-tmgrammar-test": "^0.1.3"
+  }
+}

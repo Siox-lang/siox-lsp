@@ -1,0 +1,330 @@
+>module examples::bit_string_test;
+#^^^^^^ source.siox storage.type.module.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox entity.name.namespace.siox
+#                                ^ source.siox punctuation.terminator.siox
+>
+>// Bit-string prefixes are radix conversions declared by
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// `impl Prefix<"x", string> for unsigned` (and `"o"`) in std. The compiler names
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// the trait while std owns which prefixes exist:
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>//   x"…" — 4 bits/hex digit, 2-value
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>//   o"…" — 3 bits/octal digit, 2-value
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// A plain string needs no prefix: a string of logic values reads as a Logic
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// array by context (`"1010"`, metavalues too — see string_to_array_test).
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>
+>
+>entity Probe {
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^^ source.siox entity.name.type.entity.siox
+#            ^^^ source.siox
+>    h: unsigned<16> out,   // x"BEEF"
+#^^^^^^^ source.siox
+#       ^^^^^^^^ source.siox support.type.siox
+#               ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                ^^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                  ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                   ^ source.siox
+#                    ^^^ source.siox storage.modifier.direction.siox
+#                       ^ source.siox punctuation.separator.siox
+#                        ^^^ source.siox
+#                           ^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#                             ^^^^^^^^ source.siox comment.line.double-slash.siox
+>    o: unsigned<6> out,    // o"17"  = 001_111 = 15
+#^^^^^^^ source.siox
+#       ^^^^^^^^ source.siox support.type.siox
+#               ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                 ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                  ^ source.siox
+#                   ^^^ source.siox storage.modifier.direction.siox
+#                      ^ source.siox punctuation.separator.siox
+#                       ^^^^ source.siox
+#                           ^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#                             ^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>    o2: unsigned<9> out,   // o"725" = 111_010_101 = 469
+#^^^^^^^^ source.siox
+#        ^^^^^^^^ source.siox support.type.siox
+#                ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                 ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                  ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                   ^ source.siox
+#                    ^^^ source.siox storage.modifier.direction.siox
+#                       ^ source.siox punctuation.separator.siox
+#                        ^^^ source.siox
+#                           ^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>    s: unsigned<4> out,    // bare "1010" = 10
+#^^^^^^^ source.siox
+#       ^^^^^^^^ source.siox support.type.siox
+#               ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                 ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                  ^ source.siox
+#                   ^^^ source.siox storage.modifier.direction.siox
+#                      ^ source.siox punctuation.separator.siox
+#                       ^^^^ source.siox
+#                           ^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#                             ^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>}
+#^^ source.siox
+>
+>impl Probe {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#          ^ source.siox meta.impl.siox
+#           ^^ source.siox
+>    let hv: unsigned<16> = x"BEEF";
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^ source.siox
+#            ^^^^^^^^ source.siox support.type.siox
+#                    ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                     ^^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                       ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                        ^ source.siox
+#                         ^ source.siox keyword.operator.assignment.siox
+#                          ^ source.siox
+#                           ^ source.siox storage.type.string.siox
+#                            ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                             ^^^^ source.siox string.quoted.double.siox
+#                                 ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                  ^ source.siox punctuation.terminator.siox
+>    let ov: unsigned<6>  = o"17";
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^ source.siox
+#            ^^^^^^^^ source.siox support.type.siox
+#                    ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                     ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                      ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                       ^^ source.siox
+#                         ^ source.siox keyword.operator.assignment.siox
+#                          ^ source.siox
+#                           ^ source.siox storage.type.string.siox
+#                            ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                             ^^ source.siox string.quoted.double.siox
+#                               ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                ^ source.siox punctuation.terminator.siox
+>    let o2v: unsigned<9> = o"725";
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^ source.siox
+#             ^^^^^^^^ source.siox support.type.siox
+#                     ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                      ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                       ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                        ^ source.siox
+#                         ^ source.siox keyword.operator.assignment.siox
+#                          ^ source.siox
+#                           ^ source.siox storage.type.string.siox
+#                            ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                             ^^^ source.siox string.quoted.double.siox
+#                                ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                 ^ source.siox punctuation.terminator.siox
+>    let sv: unsigned<4>  = "1010";     // no prefix
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^ source.siox
+#            ^^^^^^^^ source.siox support.type.siox
+#                    ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                     ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                      ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                       ^^ source.siox
+#                         ^ source.siox keyword.operator.assignment.siox
+#                          ^ source.siox
+#                           ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                            ^^^^ source.siox string.quoted.double.siox
+#                                ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                 ^ source.siox punctuation.terminator.siox
+#                                  ^^^^^ source.siox
+#                                       ^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#                                         ^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>    h = hv;   o = ov;   o2 = o2v;   s = sv;
+#^^^^^^ source.siox
+#      ^ source.siox keyword.operator.assignment.siox
+#       ^^^ source.siox
+#          ^ source.siox punctuation.terminator.siox
+#           ^^^^^ source.siox
+#                ^ source.siox keyword.operator.assignment.siox
+#                 ^^^ source.siox
+#                    ^ source.siox punctuation.terminator.siox
+#                     ^^^^^^ source.siox
+#                           ^ source.siox keyword.operator.assignment.siox
+#                            ^^^^ source.siox
+#                                ^ source.siox punctuation.terminator.siox
+#                                 ^^^^^ source.siox
+#                                      ^ source.siox keyword.operator.assignment.siox
+#                                       ^^^ source.siox
+#                                          ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>
+>#[test]
+#^ source.siox meta.attribute.siox punctuation.definition.attribute.siox
+# ^ source.siox meta.attribute.siox punctuation.definition.attribute.begin.siox
+#  ^^^^ source.siox meta.attribute.siox entity.other.attribute-name.siox
+#      ^ source.siox meta.attribute.siox punctuation.definition.attribute.end.siox
+>entity BitStringTest {}
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^^^ source.siox entity.name.type.entity.siox
+#                    ^^^^ source.siox
+>
+>impl BitStringTest {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                  ^ source.siox meta.impl.siox
+#                   ^^ source.siox
+>    let h: unsigned<16>; let o: unsigned<6>; let o2: unsigned<9>; let s: unsigned<4>;
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^ source.siox
+#           ^^^^^^^^ source.siox support.type.siox
+#                   ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                    ^^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                      ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                       ^ source.siox punctuation.terminator.siox
+#                        ^ source.siox
+#                         ^^^ source.siox storage.type.siox
+#                            ^^^^ source.siox
+#                                ^^^^^^^^ source.siox support.type.siox
+#                                        ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                                         ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                                          ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                                           ^ source.siox punctuation.terminator.siox
+#                                            ^ source.siox
+#                                             ^^^ source.siox storage.type.siox
+#                                                ^^^^^ source.siox
+#                                                     ^^^^^^^^ source.siox support.type.siox
+#                                                             ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                                                              ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                                                               ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                                                                ^ source.siox punctuation.terminator.siox
+#                                                                 ^ source.siox
+#                                                                  ^^^ source.siox storage.type.siox
+#                                                                     ^^^^ source.siox
+#                                                                         ^^^^^^^^ source.siox support.type.siox
+#                                                                                 ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                                                                                  ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                                                                                   ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                                                                                    ^ source.siox punctuation.terminator.siox
+>    let dut: Probe = { .h = h, .o = o, .o2 = o2, .s = s };
+#^^^^ source.siox
+#    ^^^ source.siox storage.type.siox
+#       ^^^^^^ source.siox
+#             ^^^^^ source.siox entity.name.type.siox
+#                  ^ source.siox
+#                   ^ source.siox keyword.operator.assignment.siox
+#                    ^^^^^^ source.siox
+#                          ^ source.siox keyword.operator.assignment.siox
+#                           ^^ source.siox
+#                             ^ source.siox punctuation.separator.siox
+#                              ^^^^ source.siox
+#                                  ^ source.siox keyword.operator.assignment.siox
+#                                   ^^ source.siox
+#                                     ^ source.siox punctuation.separator.siox
+#                                      ^^^^^ source.siox
+#                                           ^ source.siox keyword.operator.assignment.siox
+#                                            ^^^ source.siox
+#                                               ^ source.siox punctuation.separator.siox
+#                                                ^^^^ source.siox
+#                                                    ^ source.siox keyword.operator.assignment.siox
+#                                                     ^^^^ source.siox
+#                                                         ^ source.siox punctuation.terminator.siox
+>
+>    assert!(h == 0xBEEF, "x\"BEEF\" = 0xBEEF");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^ source.siox
+#              ^^ source.siox keyword.operator.comparison.siox
+#                ^ source.siox
+#                 ^^^^^^ source.siox constant.numeric.hex.siox
+#                       ^ source.siox punctuation.separator.siox
+#                        ^ source.siox
+#                         ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                          ^ source.siox string.quoted.double.siox
+#                           ^^ source.siox string.quoted.double.siox constant.character.escape.siox
+#                             ^^^^ source.siox string.quoted.double.siox
+#                                 ^^ source.siox string.quoted.double.siox constant.character.escape.siox
+#                                   ^^^^^^^^^ source.siox string.quoted.double.siox
+#                                            ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                             ^ source.siox
+#                                              ^ source.siox punctuation.terminator.siox
+>    assert!(o == 15, "o\"17\" = 15");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^ source.siox
+#              ^^ source.siox keyword.operator.comparison.siox
+#                ^ source.siox
+#                 ^^ source.siox constant.numeric.integer.siox
+#                   ^ source.siox punctuation.separator.siox
+#                    ^ source.siox
+#                     ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                      ^ source.siox string.quoted.double.siox
+#                       ^^ source.siox string.quoted.double.siox constant.character.escape.siox
+#                         ^^ source.siox string.quoted.double.siox
+#                           ^^ source.siox string.quoted.double.siox constant.character.escape.siox
+#                             ^^^^^ source.siox string.quoted.double.siox
+#                                  ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                   ^ source.siox
+#                                    ^ source.siox punctuation.terminator.siox
+>    assert!(o2 == 469, "o\"725\" = 469");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^^ source.siox
+#               ^^ source.siox keyword.operator.comparison.siox
+#                 ^ source.siox
+#                  ^^^ source.siox constant.numeric.integer.siox
+#                     ^ source.siox punctuation.separator.siox
+#                      ^ source.siox
+#                       ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                        ^ source.siox string.quoted.double.siox
+#                         ^^ source.siox string.quoted.double.siox constant.character.escape.siox
+#                           ^^^ source.siox string.quoted.double.siox
+#                              ^^ source.siox string.quoted.double.siox constant.character.escape.siox
+#                                ^^^^^^ source.siox string.quoted.double.siox
+#                                      ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                       ^ source.siox
+#                                        ^ source.siox punctuation.terminator.siox
+>    assert!(s == 10, "bare \"1010\" = 10");
+#^^^^ source.siox
+#    ^^^^^^ source.siox entity.name.function.macro.siox
+#          ^ source.siox entity.name.function.macro.siox
+#           ^^^ source.siox
+#              ^^ source.siox keyword.operator.comparison.siox
+#                ^ source.siox
+#                 ^^ source.siox constant.numeric.integer.siox
+#                   ^ source.siox punctuation.separator.siox
+#                    ^ source.siox
+#                     ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                      ^^^^^ source.siox string.quoted.double.siox
+#                           ^^ source.siox string.quoted.double.siox constant.character.escape.siox
+#                             ^^^^ source.siox string.quoted.double.siox
+#                                 ^^ source.siox string.quoted.double.siox constant.character.escape.siox
+#                                   ^^^^^ source.siox string.quoted.double.siox
+#                                        ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                         ^ source.siox
+#                                          ^ source.siox punctuation.terminator.siox
+>}
+#^^ source.siox
+>

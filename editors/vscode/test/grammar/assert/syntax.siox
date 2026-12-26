@@ -1,0 +1,215 @@
+// SYNTAX TEST "source.siox" "what the lexer and the specification say, case by case"
+
+// Comments nest, as the lexer has them
+    /* outer /* inner */ still a comment */ let
+//  ^^ comment.block.siox
+//              ^^^^^ comment.block.siox comment.block.siox
+//                       ^^^^^ comment.block.siox
+//                                          ^^^ storage.type.siox
+    x = 1; // note
+//         ^^ comment.line.double-slash.siox
+
+// Keywords from the lexer's table
+    pub static fn make() -> Self { return self; }
+//  ^^^ storage.modifier.siox
+//      ^^^^^^ storage.modifier.siox
+//             ^^ storage.type.function.siox
+//                ^^^^ entity.name.function.siox
+//                       ^^ keyword.operator.arrow.skinny.siox
+//                          ^^^^ entity.name.type.siox
+//                                 ^^^^^^ keyword.control.siox
+//                                        ^^^^ variable.language.self.siox
+    extern "C" { fn labs(x: integer) -> integer; }
+//  ^^^^^^ storage.modifier.siox
+//         ^^^ string.quoted.double.siox
+//                  ^^^^ entity.name.function.siox
+//                          ^^^^^^^ support.type.siox
+    while n > 0 { n -= 1; }
+//  ^^^^^ keyword.control.siox
+//          ^ keyword.operator.comparison.siox
+//                  ^^ keyword.operator.assignment.compound.siox
+    y = match s { 0..3 => 99, _ => super::other };
+//      ^^^^^ keyword.control.siox
+//                 ^^ keyword.operator.range.siox
+//                     ^^ keyword.operator.arrow.fat.siox
+//                                 ^^^^^ variable.language.super.siox
+    fn pick<T>(a: T) -> T where T: Ord<T> { return a; }
+//                        ^^^^^ keyword.other.siox
+
+// `in` is a direction on a port and a keyword in a loop
+    entity E { a: Bit in, b: Logic inout, y: unsigned<8> out }
+//  ^^^^^^ storage.type.entity.siox
+//         ^ entity.name.type.entity.siox
+//                    ^^ storage.modifier.direction.siox
+//                                 ^^^^^ storage.modifier.direction.siox
+//                                   ^^^ storage.modifier.direction.siox
+    for i in 0..2 { w[i] = a; }
+//  ^^^ keyword.control.siox
+//        ^^ keyword.control.siox
+//           ^ constant.numeric.integer.siox
+//              ^ constant.numeric.integer.siox
+    view Sink for Stream { valid in, ready out }
+//  ^^^^ storage.type.view.siox
+//       ^^^^ entity.name.type.view.siox
+//            ^^^ keyword.other.for.siox
+//                ^^^^^^ entity.name.type.siox
+//                               ^^ storage.modifier.direction.siox
+//                                         ^^^ storage.modifier.direction.siox
+    impl Writable<Bit> for I2c I2cTarget {
+//  ^^^^ storage.type.impl.siox
+//                     ^^^ keyword.other.for.siox
+//                             ^^^^^^^^^ entity.name.type.siox
+
+// Operator words
+    clk = not clk after 5ns;
+//        ^^^ keyword.operator.logical.siox
+//                ^^^^^ keyword.other.siox
+//                      ^ constant.numeric.integer.siox
+//                       ^^ keyword.other.unit.siox
+    y = a and b or c xor d nand e nor f xnor g;
+//        ^^^ keyword.operator.logical.siox
+//              ^^ keyword.operator.logical.siox
+//                   ^^^ keyword.operator.logical.siox
+//                         ^^^^ keyword.operator.logical.siox
+//                                ^^^ keyword.operator.logical.siox
+//                                      ^^^^ keyword.operator.logical.siox
+    z = a %% b ~ c % d;
+//        ^^ keyword.operator.custom.siox
+//             ^ keyword.operator.custom.siox
+//                 ^ keyword.operator.arithmetic.siox
+
+// Directives and metadata
+    #[cfg(feature = "wide")]
+//  ^ meta.attribute.siox punctuation.definition.attribute.siox
+//    ^^^ meta.attribute.siox entity.other.attribute-name.siox
+//                  ^^^^^^ meta.attribute.siox string.quoted.double.siox
+    #![deny(warnings)]
+//  ^^ punctuation.definition.attribute.siox
+//     ^^^^ entity.other.attribute-name.siox
+    attr keep: Bool for let = false;
+//  ^^^^ storage.type.attr.siox
+//       ^^^^ entity.other.attribute-name.siox
+//                  ^^^ keyword.other.for.siox
+//                      ^^^ storage.type.siox
+//                            ^^^^^ constant.language.boolean.siox
+    attr speed for Top = 3;
+//       ^^^^^ entity.other.attribute-name.siox
+//                 ^^^ entity.name.type.siox
+
+// Paths and attribute reads
+    if clk::event and q::old == '0' { n = xs::length; }
+//        ^^ keyword.operator.namespace.siox
+//          ^^^^^ support.variable.attribute.siox
+//                       ^^^ support.variable.attribute.siox
+//                                            ^^^^^^ support.variable.attribute.siox
+    let a: std::logic::Bit = std::math::abs(probe::keep);
+//         ^^^ entity.name.namespace.siox
+//              ^^^^^ entity.name.namespace.siox
+//                     ^^^ entity.name.type.siox
+//                                ^^^^ entity.name.namespace.siox
+//                                      ^^^ entity.name.function.siox
+    if src::length < 2 and minimum::score < 0 { return integer::from_str_radix(s, 10); }
+//     ^^^ - entity.name.namespace.siox
+//          ^^^^^^ support.variable.attribute.siox
+//                         ^^^^^^^ - entity.name.namespace.siox
+//                                                     ^^^^^^^ support.type.siox
+//                                                              ^^^^^^^^^^^^^^ entity.name.function.siox
+    use std::bits::{unsigned, sext};
+//  ^^^ keyword.other.import.siox
+//      ^^^ entity.name.namespace.siox
+//           ^^^^ entity.name.namespace.siox
+//                  ^^^^^^^^ support.type.siox
+    module a::b;
+//  ^^^^^^ storage.type.module.siox
+//         ^^^^ entity.name.namespace.siox
+
+// Macros
+    assert!(x!=y, "{} is {:#06x}, not {{}}", x, y);
+//  ^^^^^^ entity.name.function.macro.siox
+//        ^ entity.name.function.macro.siox
+//           ^^ keyword.operator.comparison.siox
+//                 ^^ constant.other.placeholder.siox
+//                       ^^^^^^^ constant.other.placeholder.siox
+//                                    ^^ constant.character.escape.siox
+//                                      ^^ constant.character.escape.siox
+    macro sum($xs: expr...) { 0 for macro $x in $xs { + $x } }
+//  ^^^^^ storage.type.macro.siox
+//        ^^^ entity.name.function.macro.siox
+//            ^^^ variable.other.metavariable.siox
+//                 ^^^^ storage.type.metavariable.siox
+//                              ^^^ keyword.control.siox
+//                                  ^^^^^ storage.type.siox
+//                                        ^^ variable.other.metavariable.siox
+
+// Literals
+    a = '1'; b = '\''; c = 'é'; d = "tab\t";
+//      ^^^ string.quoted.single.char.siox
+//                ^^ string.quoted.single.char.siox constant.character.escape.siox
+//                         ^^^ string.quoted.single.char.siox
+//                                      ^^ string.quoted.double.siox constant.character.escape.siox
+    m = x"AB_CD"; n = o"17"; p = "01X0";
+//      ^ storage.type.string.siox
+//       ^^^^^^^ string.quoted.double.siox
+//                    ^ storage.type.string.siox
+//                               ^^^^^^ string.quoted.double.siox
+    k = 0xFF_FF + 0b1010_0101 + 1_000 + 1_000.25_5;
+//      ^^^^^^^ constant.numeric.hex.siox
+//                ^^^^^^^^^^^ constant.numeric.binary.siox
+//                              ^^^^^ constant.numeric.integer.siox
+//                                      ^^^^^^^^^^ constant.numeric.float.siox
+    await 1.5ns; f = 100MHz; r = 31..0; t = pair.0;
+//        ^^^ constant.numeric.float.siox
+//           ^^ keyword.other.unit.siox
+//                   ^^^ constant.numeric.integer.siox
+//                      ^^^ keyword.other.unit.siox
+//                               ^^ constant.numeric.integer.siox
+//                                 ^^ keyword.operator.range.siox
+//                                   ^ constant.numeric.integer.siox
+
+// Declarations
+    struct Point { pub x: unsigned<8>, pub y: [Logic; 4] }
+//  ^^^^^^ storage.type.struct.siox
+//         ^^^^^ entity.name.type.struct.siox
+//                 ^^^ storage.modifier.siox
+//                                ^ punctuation.definition.generic.begin.siox
+//                                  ^ punctuation.definition.generic.end.siox
+//                                             ^^^^^ entity.name.type.siox
+    enum State { Idle, Busy }
+//  ^^^^ storage.type.enum.siox
+//       ^^^^^ entity.name.type.enum.siox
+    trait Meter { fn read() -> integer; }
+//  ^^^^^ storage.type.trait.siox
+//        ^^^^^ entity.name.type.trait.siox
+    type Word<N: integer> = Packet<N>;
+//  ^^^^ storage.type.alias.siox
+//       ^^^^ entity.name.type.alias.siox
+    const LIMIT: integer = 99;
+//  ^^^^^ storage.type.const.siox
+//        ^^^^^ variable.other.constant.siox
+    impl<W: integer> Counter<W> {
+//  ^^^^ storage.type.impl.siox
+//       ^ entity.name.type.siox
+//                   ^^^^^^^ entity.name.type.siox
+    let mem: [unsigned<8>; DEPTH] = [0, 1];
+//  ^^^ storage.type.siox
+//                         ^^^^^ constant.other.caps.siox
+
+// Labels
+    update: process {
+//  ^^^^^^ entity.name.label.siox
+//          ^^^^^^^ storage.type.siox
+    stages: for k in 0..2 {
+//  ^^^^^^ entity.name.label.siox
+//          ^^^ keyword.control.siox
+    tap: if DEBUG { let t: Probe; }
+//  ^^^ entity.name.label.siox
+//       ^^ keyword.control.siox
+//                      ^^ - entity.name.label.siox
+
+// A comparison written without spaces does not swallow what follows
+    if i<n { y = 1; }
+//           ^ - meta.generic.siox
+//             ^ keyword.operator.assignment.siox
+    x = a<<2; y = b<=c;
+//       ^^ keyword.operator.shift.siox
+//                 ^^ keyword.operator.comparison.siox

@@ -1,0 +1,710 @@
+>module print_format_test;
+#^^^^^^ source.siox storage.type.module.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^^^^^^^ source.siox entity.name.namespace.siox
+#                        ^ source.siox punctuation.terminator.siox
+>
+>// print! formats: Rust-style specs, built-in struct/array/vector forms, and
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>// Display impls (exact output is checked by sioxc's tests/print_format.rs).
+#^^ source.siox comment.line.double-slash.siox punctuation.definition.comment.siox
+#  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.siox comment.line.double-slash.siox
+>use std::float::float;
+#^^^ source.siox meta.import.siox keyword.other.import.siox
+#   ^ source.siox meta.import.siox
+#    ^^^ source.siox meta.import.siox entity.name.namespace.siox
+#       ^^ source.siox meta.import.siox keyword.operator.namespace.siox
+#         ^^^^^ source.siox meta.import.siox entity.name.namespace.siox
+#              ^^ source.siox meta.import.siox keyword.operator.namespace.siox
+#                ^^^^^ source.siox meta.import.siox support.type.siox
+#                     ^ source.siox meta.import.siox punctuation.terminator.siox
+>use std::fixed::{sfixed, ufixed};
+#^^^ source.siox meta.import.siox keyword.other.import.siox
+#   ^ source.siox meta.import.siox
+#    ^^^ source.siox meta.import.siox entity.name.namespace.siox
+#       ^^ source.siox meta.import.siox keyword.operator.namespace.siox
+#         ^^^^^ source.siox meta.import.siox entity.name.namespace.siox
+#              ^^ source.siox meta.import.siox keyword.operator.namespace.siox
+#                ^ source.siox meta.import.siox
+#                 ^^^^^^ source.siox meta.import.siox support.type.siox
+#                       ^ source.siox meta.import.siox punctuation.separator.siox
+#                        ^ source.siox meta.import.siox
+#                         ^^^^^^ source.siox meta.import.siox support.type.siox
+#                               ^ source.siox meta.import.siox
+#                                ^ source.siox meta.import.siox punctuation.terminator.siox
+>use std::math::Complex;
+#^^^ source.siox meta.import.siox keyword.other.import.siox
+#   ^ source.siox meta.import.siox
+#    ^^^ source.siox meta.import.siox entity.name.namespace.siox
+#       ^^ source.siox meta.import.siox keyword.operator.namespace.siox
+#         ^^^^ source.siox meta.import.siox entity.name.namespace.siox
+#             ^^ source.siox meta.import.siox keyword.operator.namespace.siox
+#               ^^^^^^^ source.siox meta.import.siox entity.name.type.siox
+#                      ^ source.siox meta.import.siox punctuation.terminator.siox
+>
+>enum Kind { Idle, Data }
+#^^^^ source.siox storage.type.enum.siox
+#    ^ source.siox
+#     ^^^^ source.siox entity.name.type.enum.siox
+#         ^^^ source.siox
+#            ^^^^ source.siox entity.name.type.siox
+#                ^ source.siox punctuation.separator.siox
+#                 ^ source.siox
+#                  ^^^^ source.siox entity.name.type.siox
+#                      ^^^ source.siox
+>struct Point { pub x: integer, pub y: integer }
+#^^^^^^ source.siox storage.type.struct.siox
+#      ^ source.siox
+#       ^^^^^ source.siox entity.name.type.struct.siox
+#            ^^^ source.siox
+#               ^^^ source.siox storage.modifier.siox
+#                  ^^^^ source.siox
+#                      ^^^^^^^ source.siox support.type.siox
+#                             ^ source.siox punctuation.separator.siox
+#                              ^ source.siox
+#                               ^^^ source.siox storage.modifier.siox
+#                                  ^^^^ source.siox
+#                                      ^^^^^^^ source.siox support.type.siox
+#                                             ^^^ source.siox
+>struct Packet { pub kind: Kind, pub at: Point, pub payload: [integer; 3], pub flags: [Logic; 3..0] }
+#^^^^^^ source.siox storage.type.struct.siox
+#      ^ source.siox
+#       ^^^^^^ source.siox entity.name.type.struct.siox
+#             ^^^ source.siox
+#                ^^^ source.siox storage.modifier.siox
+#                   ^^^^^^^ source.siox
+#                          ^^^^ source.siox entity.name.type.siox
+#                              ^ source.siox punctuation.separator.siox
+#                               ^ source.siox
+#                                ^^^ source.siox storage.modifier.siox
+#                                   ^^^^^ source.siox
+#                                        ^^^^^ source.siox entity.name.type.siox
+#                                             ^ source.siox punctuation.separator.siox
+#                                              ^ source.siox
+#                                               ^^^ source.siox storage.modifier.siox
+#                                                  ^^^^^^^^^^^ source.siox
+#                                                             ^^^^^^^ source.siox support.type.siox
+#                                                                    ^ source.siox punctuation.terminator.siox
+#                                                                     ^ source.siox
+#                                                                      ^ source.siox constant.numeric.integer.siox
+#                                                                       ^ source.siox
+#                                                                        ^ source.siox punctuation.separator.siox
+#                                                                         ^ source.siox
+#                                                                          ^^^ source.siox storage.modifier.siox
+#                                                                             ^^^^^^^^^ source.siox
+#                                                                                      ^^^^^ source.siox entity.name.type.siox
+#                                                                                           ^ source.siox punctuation.terminator.siox
+#                                                                                            ^ source.siox
+#                                                                                             ^ source.siox constant.numeric.integer.siox
+#                                                                                              ^^ source.siox keyword.operator.range.siox
+#                                                                                                ^ source.siox constant.numeric.integer.siox
+#                                                                                                 ^^^^ source.siox
+>struct Pair { pub a: integer, pub b: integer }
+#^^^^^^ source.siox storage.type.struct.siox
+#      ^ source.siox
+#       ^^^^ source.siox entity.name.type.struct.siox
+#           ^^^ source.siox
+#              ^^^ source.siox storage.modifier.siox
+#                 ^^^^ source.siox
+#                     ^^^^^^^ source.siox support.type.siox
+#                            ^ source.siox punctuation.separator.siox
+#                             ^ source.siox
+#                              ^^^ source.siox storage.modifier.siox
+#                                 ^^^^ source.siox
+#                                     ^^^^^^^ source.siox support.type.siox
+#                                            ^^^ source.siox
+>
+>impl Display for Pair {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#            ^ source.siox meta.impl.siox
+#             ^^^ source.siox meta.impl.siox keyword.other.for.siox
+#                ^ source.siox meta.impl.siox
+#                 ^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                     ^ source.siox meta.impl.siox
+#                      ^^ source.siox
+>    fn fmt(f: Formatter) {
+#^^^^ source.siox
+#    ^^ source.siox storage.type.function.siox
+#      ^ source.siox
+#       ^^^ source.siox entity.name.function.siox
+#          ^^^^ source.siox
+#              ^^^^^^^^^ source.siox entity.name.type.siox
+#                       ^^^^ source.siox
+>        let total: integer = self.a + self.b;
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^^^^^ source.siox
+#                   ^^^^^^^ source.siox support.type.siox
+#                          ^ source.siox
+#                           ^ source.siox keyword.operator.assignment.siox
+#                            ^ source.siox
+#                             ^^^^ source.siox variable.language.self.siox
+#                                 ^^^ source.siox
+#                                    ^ source.siox keyword.operator.arithmetic.siox
+#                                     ^ source.siox
+#                                      ^^^^ source.siox variable.language.self.siox
+#                                          ^^ source.siox
+#                                            ^ source.siox punctuation.terminator.siox
+>        write!(f, "<{} and {} = {}>", self.a, self.b, total);
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^^ source.siox
+#                ^ source.siox punctuation.separator.siox
+#                 ^ source.siox
+#                  ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                   ^ source.siox string.quoted.double.siox
+#                    ^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                      ^^^^^ source.siox string.quoted.double.siox
+#                           ^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                             ^^^ source.siox string.quoted.double.siox
+#                                ^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                                  ^ source.siox string.quoted.double.siox
+#                                   ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                    ^ source.siox punctuation.separator.siox
+#                                     ^ source.siox
+#                                      ^^^^ source.siox variable.language.self.siox
+#                                          ^^ source.siox
+#                                            ^ source.siox punctuation.separator.siox
+#                                             ^ source.siox
+#                                              ^^^^ source.siox variable.language.self.siox
+#                                                  ^^ source.siox
+#                                                    ^ source.siox punctuation.separator.siox
+#                                                     ^^^^^^^ source.siox
+#                                                            ^ source.siox punctuation.terminator.siox
+>    }
+#^^^^^^ source.siox
+>}
+#^^ source.siox
+>
+>#[test]
+#^ source.siox meta.attribute.siox punctuation.definition.attribute.siox
+# ^ source.siox meta.attribute.siox punctuation.definition.attribute.begin.siox
+#  ^^^^ source.siox meta.attribute.siox entity.other.attribute-name.siox
+#      ^ source.siox meta.attribute.siox punctuation.definition.attribute.end.siox
+>entity PrintFormatTest {}
+#^^^^^^ source.siox storage.type.entity.siox
+#      ^ source.siox
+#       ^^^^^^^^^^^^^^^ source.siox entity.name.type.entity.siox
+#                      ^^^^ source.siox
+>
+>impl PrintFormatTest {
+#^^^^ source.siox meta.impl.siox storage.type.impl.siox
+#    ^ source.siox meta.impl.siox
+#     ^^^^^^^^^^^^^^^ source.siox meta.impl.siox entity.name.type.siox
+#                    ^ source.siox meta.impl.siox
+#                     ^^ source.siox
+>    check: process {
+#^^^^ source.siox
+#    ^^^^^ source.siox entity.name.label.siox
+#         ^ source.siox punctuation.separator.label.siox
+#          ^ source.siox
+#           ^^^^^^^ source.siox storage.type.siox
+#                  ^^^ source.siox
+>        let t: real = 1.25;
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^ source.siox
+#               ^^^^ source.siox support.type.siox
+#                   ^ source.siox
+#                    ^ source.siox keyword.operator.assignment.siox
+#                     ^ source.siox
+#                      ^^^^ source.siox constant.numeric.float.siox
+#                          ^ source.siox punctuation.terminator.siox
+>        let big: real = 12345.678;
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^^^ source.siox
+#                 ^^^^ source.siox support.type.siox
+#                     ^ source.siox
+#                      ^ source.siox keyword.operator.assignment.siox
+#                       ^ source.siox
+#                        ^^^^^^^^^ source.siox constant.numeric.float.siox
+#                                 ^ source.siox punctuation.terminator.siox
+>        let small: real = 0.000123;
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^^^^^ source.siox
+#                   ^^^^ source.siox support.type.siox
+#                       ^ source.siox
+#                        ^ source.siox keyword.operator.assignment.siox
+#                         ^ source.siox
+#                          ^^^^^^^^ source.siox constant.numeric.float.siox
+#                                  ^ source.siox punctuation.terminator.siox
+>        let word: integer = 31;
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^^^^ source.siox
+#                  ^^^^^^^ source.siox support.type.siox
+#                         ^ source.siox
+#                          ^ source.siox keyword.operator.assignment.siox
+#                           ^ source.siox
+#                            ^^ source.siox constant.numeric.integer.siox
+#                              ^ source.siox punctuation.terminator.siox
+>        let n: integer = 42;
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^ source.siox
+#               ^^^^^^^ source.siox support.type.siox
+#                      ^ source.siox
+#                       ^ source.siox keyword.operator.assignment.siox
+#                        ^ source.siox
+#                         ^^ source.siox constant.numeric.integer.siox
+#                           ^ source.siox punctuation.terminator.siox
+>        let neg: integer = 0 - 42;
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^^^ source.siox
+#                 ^^^^^^^ source.siox support.type.siox
+#                        ^ source.siox
+#                         ^ source.siox keyword.operator.assignment.siox
+#                          ^ source.siox
+#                           ^ source.siox constant.numeric.integer.siox
+#                            ^ source.siox
+#                             ^ source.siox keyword.operator.arithmetic.siox
+#                              ^ source.siox
+#                               ^^ source.siox constant.numeric.integer.siox
+#                                 ^ source.siox punctuation.terminator.siox
+>        let u: unsigned<8> = 200;
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^ source.siox
+#               ^^^^^^^^ source.siox support.type.siox
+#                       ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                        ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                         ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                          ^ source.siox
+#                           ^ source.siox keyword.operator.assignment.siox
+#                            ^ source.siox
+#                             ^^^ source.siox constant.numeric.integer.siox
+#                                ^ source.siox punctuation.terminator.siox
+>        print!("t = {:.3} s", t);
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^ source.siox
+#               ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                ^^^^ source.siox string.quoted.double.siox
+#                    ^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                         ^^ source.siox string.quoted.double.siox
+#                           ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                            ^ source.siox punctuation.separator.siox
+#                             ^^^ source.siox
+#                                ^ source.siox punctuation.terminator.siox
+>        print!("{:.2e} {:e} {:E} {:.1e}", big, big, small, small);
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^ source.siox
+#               ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                ^^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                      ^ source.siox string.quoted.double.siox
+#                       ^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                           ^ source.siox string.quoted.double.siox
+#                            ^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                                ^ source.siox string.quoted.double.siox
+#                                 ^^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                                       ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                        ^ source.siox punctuation.separator.siox
+#                                         ^^^^ source.siox
+#                                             ^ source.siox punctuation.separator.siox
+#                                              ^^^^ source.siox
+#                                                  ^ source.siox punctuation.separator.siox
+#                                                   ^^^^^^ source.siox
+#                                                         ^ source.siox punctuation.separator.siox
+#                                                          ^^^^^^^ source.siox
+#                                                                 ^ source.siox punctuation.terminator.siox
+>        print!("0x{:x} {:#x} {:#X} {:b} {:#o}", word, word, word, word, word);
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^ source.siox
+#               ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                ^^ source.siox string.quoted.double.siox
+#                  ^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                      ^ source.siox string.quoted.double.siox
+#                       ^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                            ^ source.siox string.quoted.double.siox
+#                             ^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                                  ^ source.siox string.quoted.double.siox
+#                                   ^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                                       ^ source.siox string.quoted.double.siox
+#                                        ^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                                             ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                              ^ source.siox punctuation.separator.siox
+#                                               ^^^^^ source.siox
+#                                                    ^ source.siox punctuation.separator.siox
+#                                                     ^^^^^ source.siox
+#                                                          ^ source.siox punctuation.separator.siox
+#                                                           ^^^^^ source.siox
+#                                                                ^ source.siox punctuation.separator.siox
+#                                                                 ^^^^^ source.siox
+#                                                                      ^ source.siox punctuation.separator.siox
+#                                                                       ^^^^^^ source.siox
+#                                                                             ^ source.siox punctuation.terminator.siox
+>        print!("[{:>6}] [{:<6}] [{:^7}] [{:*^7}]", n, n, n, n);
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^ source.siox
+#               ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                ^ source.siox string.quoted.double.siox
+#                 ^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                      ^^^ source.siox string.quoted.double.siox
+#                         ^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                              ^^^ source.siox string.quoted.double.siox
+#                                 ^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                                      ^^^ source.siox string.quoted.double.siox
+#                                         ^^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                                               ^ source.siox string.quoted.double.siox
+#                                                ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                 ^ source.siox punctuation.separator.siox
+#                                                  ^^ source.siox
+#                                                    ^ source.siox punctuation.separator.siox
+#                                                     ^^ source.siox
+#                                                       ^ source.siox punctuation.separator.siox
+#                                                        ^^ source.siox
+#                                                          ^ source.siox punctuation.separator.siox
+#                                                           ^^^ source.siox
+#                                                              ^ source.siox punctuation.terminator.siox
+>        print!("[{:06}] [{:+}] [{:+06}] [{:#06x}]", neg, n, n, word);
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^ source.siox
+#               ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                ^ source.siox string.quoted.double.siox
+#                 ^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                      ^^^ source.siox string.quoted.double.siox
+#                         ^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                             ^^^ source.siox string.quoted.double.siox
+#                                ^^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                                      ^^^ source.siox string.quoted.double.siox
+#                                         ^^^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                                                ^ source.siox string.quoted.double.siox
+#                                                 ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                  ^ source.siox punctuation.separator.siox
+#                                                   ^^^^ source.siox
+#                                                       ^ source.siox punctuation.separator.siox
+#                                                        ^^ source.siox
+#                                                          ^ source.siox punctuation.separator.siox
+#                                                           ^^ source.siox
+#                                                             ^ source.siox punctuation.separator.siox
+#                                                              ^^^^^^ source.siox
+#                                                                    ^ source.siox punctuation.terminator.siox
+>        print!("{:e} {:.2e} {:x} {:08b}", 12345, 98765, neg, u);
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^ source.siox
+#               ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                ^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                    ^ source.siox string.quoted.double.siox
+#                     ^^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                           ^ source.siox string.quoted.double.siox
+#                            ^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                                ^ source.siox string.quoted.double.siox
+#                                 ^^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                                       ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                        ^ source.siox punctuation.separator.siox
+#                                         ^ source.siox
+#                                          ^^^^^ source.siox constant.numeric.integer.siox
+#                                               ^ source.siox punctuation.separator.siox
+#                                                ^ source.siox
+#                                                 ^^^^^ source.siox constant.numeric.integer.siox
+#                                                      ^ source.siox punctuation.separator.siox
+#                                                       ^^^^ source.siox
+#                                                           ^ source.siox punctuation.separator.siox
+#                                                            ^^^ source.siox
+#                                                               ^ source.siox punctuation.terminator.siox
+>        let p: Packet = Packet {
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^ source.siox
+#               ^^^^^^ source.siox entity.name.type.siox
+#                     ^ source.siox
+#                      ^ source.siox keyword.operator.assignment.siox
+#                       ^ source.siox
+#                        ^^^^^^ source.siox entity.name.type.siox
+#                              ^^^ source.siox
+>            .kind = Kind::Data,
+#^^^^^^^^^^^^^^^^^^ source.siox
+#                  ^ source.siox keyword.operator.assignment.siox
+#                   ^ source.siox
+#                    ^^^^ source.siox entity.name.type.siox
+#                        ^^ source.siox keyword.operator.namespace.siox
+#                          ^^^^ source.siox entity.name.type.siox
+#                              ^ source.siox punctuation.separator.siox
+>            .at = Point { .x = 1, .y = 0 - 2 },
+#^^^^^^^^^^^^^^^^ source.siox
+#                ^ source.siox keyword.operator.assignment.siox
+#                 ^ source.siox
+#                  ^^^^^ source.siox entity.name.type.siox
+#                       ^^^^^^ source.siox
+#                             ^ source.siox keyword.operator.assignment.siox
+#                              ^ source.siox
+#                               ^ source.siox constant.numeric.integer.siox
+#                                ^ source.siox punctuation.separator.siox
+#                                 ^^^^ source.siox
+#                                     ^ source.siox keyword.operator.assignment.siox
+#                                      ^ source.siox
+#                                       ^ source.siox constant.numeric.integer.siox
+#                                        ^ source.siox
+#                                         ^ source.siox keyword.operator.arithmetic.siox
+#                                          ^ source.siox
+#                                           ^ source.siox constant.numeric.integer.siox
+#                                            ^^ source.siox
+#                                              ^ source.siox punctuation.separator.siox
+>            .payload = [4, 5, 6],
+#^^^^^^^^^^^^^^^^^^^^^ source.siox
+#                     ^ source.siox keyword.operator.assignment.siox
+#                      ^^ source.siox
+#                        ^ source.siox constant.numeric.integer.siox
+#                         ^ source.siox punctuation.separator.siox
+#                          ^ source.siox
+#                           ^ source.siox constant.numeric.integer.siox
+#                            ^ source.siox punctuation.separator.siox
+#                             ^ source.siox
+#                              ^ source.siox constant.numeric.integer.siox
+#                               ^ source.siox
+#                                ^ source.siox punctuation.separator.siox
+>            .flags = "10XZ",
+#^^^^^^^^^^^^^^^^^^^ source.siox
+#                   ^ source.siox keyword.operator.assignment.siox
+#                    ^ source.siox
+#                     ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                      ^^^^ source.siox string.quoted.double.siox
+#                          ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                           ^ source.siox punctuation.separator.siox
+>        };
+#^^^^^^^^^ source.siox
+#         ^ source.siox punctuation.terminator.siox
+>        let bits: [Bit; 7..0] = "10100101";
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^^^^^ source.siox
+#                   ^^^ source.siox entity.name.type.siox
+#                      ^ source.siox punctuation.terminator.siox
+#                       ^ source.siox
+#                        ^ source.siox constant.numeric.integer.siox
+#                         ^^ source.siox keyword.operator.range.siox
+#                           ^ source.siox constant.numeric.integer.siox
+#                            ^^ source.siox
+#                              ^ source.siox keyword.operator.assignment.siox
+#                               ^ source.siox
+#                                ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                                 ^^^^^^^^ source.siox string.quoted.double.siox
+#                                         ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                          ^ source.siox punctuation.terminator.siox
+>        print!("{}", p);
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^ source.siox
+#               ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                ^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                  ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                   ^ source.siox punctuation.separator.siox
+#                    ^^^ source.siox
+#                       ^ source.siox punctuation.terminator.siox
+>        print!("[{:<24}] bits = {}", p.at, bits);
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^ source.siox
+#               ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                ^ source.siox string.quoted.double.siox
+#                 ^^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                       ^^^^^^^^^ source.siox string.quoted.double.siox
+#                                ^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                                  ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                   ^ source.siox punctuation.separator.siox
+#                                    ^^^^^ source.siox
+#                                         ^ source.siox punctuation.separator.siox
+#                                          ^^^^^^ source.siox
+#                                                ^ source.siox punctuation.terminator.siox
+>        let y: float<32, 23> = float<32, 23>(0.0 - 2.25);
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^ source.siox
+#               ^^^^^ source.siox support.type.siox
+#                    ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                     ^^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                       ^ source.siox meta.generic.siox punctuation.separator.siox
+#                        ^ source.siox meta.generic.siox
+#                         ^^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                           ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                            ^ source.siox
+#                             ^ source.siox keyword.operator.assignment.siox
+#                              ^ source.siox
+#                               ^^^^^ source.siox support.type.siox
+#                                    ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                                     ^^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                                       ^ source.siox meta.generic.siox punctuation.separator.siox
+#                                        ^ source.siox meta.generic.siox
+#                                         ^^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                                           ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                                            ^ source.siox
+#                                             ^^^ source.siox constant.numeric.float.siox
+#                                                ^ source.siox
+#                                                 ^ source.siox keyword.operator.arithmetic.siox
+#                                                  ^ source.siox
+#                                                   ^^^^ source.siox constant.numeric.float.siox
+#                                                       ^ source.siox
+#                                                        ^ source.siox punctuation.terminator.siox
+>        let g: ufixed<8, 4> = ufixed<8, 4>(2.5);
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^ source.siox
+#               ^^^^^^ source.siox support.type.siox
+#                     ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                      ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                       ^ source.siox meta.generic.siox punctuation.separator.siox
+#                        ^ source.siox meta.generic.siox
+#                         ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                          ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                           ^ source.siox
+#                            ^ source.siox keyword.operator.assignment.siox
+#                             ^ source.siox
+#                              ^^^^^^ source.siox support.type.siox
+#                                    ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                                     ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                                      ^ source.siox meta.generic.siox punctuation.separator.siox
+#                                       ^ source.siox meta.generic.siox
+#                                        ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                                         ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                                          ^ source.siox
+#                                           ^^^ source.siox constant.numeric.float.siox
+#                                              ^ source.siox
+#                                               ^ source.siox punctuation.terminator.siox
+>        let h: sfixed<8, 4> = sfixed<8, 4>(0.0 - 1.625);
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^ source.siox
+#               ^^^^^^ source.siox support.type.siox
+#                     ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                      ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                       ^ source.siox meta.generic.siox punctuation.separator.siox
+#                        ^ source.siox meta.generic.siox
+#                         ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                          ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                           ^ source.siox
+#                            ^ source.siox keyword.operator.assignment.siox
+#                             ^ source.siox
+#                              ^^^^^^ source.siox support.type.siox
+#                                    ^ source.siox meta.generic.siox punctuation.definition.generic.begin.siox
+#                                     ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                                      ^ source.siox meta.generic.siox punctuation.separator.siox
+#                                       ^ source.siox meta.generic.siox
+#                                        ^ source.siox meta.generic.siox constant.numeric.integer.siox
+#                                         ^ source.siox meta.generic.siox punctuation.definition.generic.end.siox
+#                                          ^ source.siox
+#                                           ^^^ source.siox constant.numeric.float.siox
+#                                              ^ source.siox
+#                                               ^ source.siox keyword.operator.arithmetic.siox
+#                                                ^ source.siox
+#                                                 ^^^^^ source.siox constant.numeric.float.siox
+#                                                      ^ source.siox
+#                                                       ^ source.siox punctuation.terminator.siox
+>        print!("h = {:.2}", h);
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^ source.siox
+#               ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                ^^^^ source.siox string.quoted.double.siox
+#                    ^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                         ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                          ^ source.siox punctuation.separator.siox
+#                           ^^^ source.siox
+#                              ^ source.siox punctuation.terminator.siox
+>        let z: Complex = Complex { .re = 1.0, .im = 2.5 };
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^ source.siox
+#               ^^^^^^^ source.siox entity.name.type.siox
+#                      ^ source.siox
+#                       ^ source.siox keyword.operator.assignment.siox
+#                        ^ source.siox
+#                         ^^^^^^^ source.siox entity.name.type.siox
+#                                ^^^^^^^ source.siox
+#                                       ^ source.siox keyword.operator.assignment.siox
+#                                        ^ source.siox
+#                                         ^^^ source.siox constant.numeric.float.siox
+#                                            ^ source.siox punctuation.separator.siox
+#                                             ^^^^^ source.siox
+#                                                  ^ source.siox keyword.operator.assignment.siox
+#                                                   ^ source.siox
+#                                                    ^^^ source.siox constant.numeric.float.siox
+#                                                       ^^ source.siox
+#                                                         ^ source.siox punctuation.terminator.siox
+>        let pair: Pair = Pair { .a = 3, .b = 4 };
+#^^^^^^^^ source.siox
+#        ^^^ source.siox storage.type.siox
+#           ^^^^^^^ source.siox
+#                  ^^^^ source.siox entity.name.type.siox
+#                      ^ source.siox
+#                       ^ source.siox keyword.operator.assignment.siox
+#                        ^ source.siox
+#                         ^^^^ source.siox entity.name.type.siox
+#                             ^^^^^^ source.siox
+#                                   ^ source.siox keyword.operator.assignment.siox
+#                                    ^ source.siox
+#                                     ^ source.siox constant.numeric.integer.siox
+#                                      ^ source.siox punctuation.separator.siox
+#                                       ^^^^ source.siox
+#                                           ^ source.siox keyword.operator.assignment.siox
+#                                            ^ source.siox
+#                                             ^ source.siox constant.numeric.integer.siox
+#                                              ^^ source.siox
+#                                                ^ source.siox punctuation.terminator.siox
+>        print!("y = {}, {:.3}, {:e}; g = [{:>6}]", y, y, y, g);
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^ source.siox
+#               ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                ^^^^ source.siox string.quoted.double.siox
+#                    ^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                      ^^ source.siox string.quoted.double.siox
+#                        ^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                             ^^ source.siox string.quoted.double.siox
+#                               ^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                                   ^^^^^^^ source.siox string.quoted.double.siox
+#                                          ^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                                               ^ source.siox string.quoted.double.siox
+#                                                ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                                 ^ source.siox punctuation.separator.siox
+#                                                  ^^ source.siox
+#                                                    ^ source.siox punctuation.separator.siox
+#                                                     ^^ source.siox
+#                                                       ^ source.siox punctuation.separator.siox
+#                                                        ^^ source.siox
+#                                                          ^ source.siox punctuation.separator.siox
+#                                                           ^^^ source.siox
+#                                                              ^ source.siox punctuation.terminator.siox
+>        print!("z = {:.3}; pair = [{:^17}]", z, pair);
+#^^^^^^^^ source.siox
+#        ^^^^^ source.siox entity.name.function.macro.siox
+#             ^ source.siox entity.name.function.macro.siox
+#              ^ source.siox
+#               ^ source.siox string.quoted.double.siox punctuation.definition.string.begin.siox
+#                ^^^^ source.siox string.quoted.double.siox
+#                    ^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                         ^^^^^^^^^^ source.siox string.quoted.double.siox
+#                                   ^^^^^^ source.siox string.quoted.double.siox constant.other.placeholder.siox
+#                                         ^ source.siox string.quoted.double.siox
+#                                          ^ source.siox string.quoted.double.siox punctuation.definition.string.end.siox
+#                                           ^ source.siox punctuation.separator.siox
+#                                            ^^ source.siox
+#                                              ^ source.siox punctuation.separator.siox
+#                                               ^^^^^^ source.siox
+#                                                     ^ source.siox punctuation.terminator.siox
+>    }
+#^^^^^^ source.siox
+>}
+#^^ source.siox
+>
