@@ -1,0 +1,13 @@
+**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE-APACHE
+!LICENSE-MIT
+!icon.png
+!language-configuration.json
+!syntaxes/siox.tmLanguage.json
+!snippets/siox.json
+!out/main.js
+!out/ThirdPartyNotices.txt
+!server/**

@@ -21,3 +21,29 @@ jobs:
       - run: cargo fmt --check
       - run: cargo test --locked
       - run: cargo clippy --locked --all-targets -- -D warnings
+
+  vscode:
+    runs-on: ubuntu-latest
+    env:
+      SIOX_STD: /tmp/siox-lsp-compiler/std
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.90
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - name: Retrieve matching language libraries
+        run: |
+          rev=$(sed -n 's@source = "git+https://github.com/Siox-lang/sioxc.git#\(.*\)"@\1@p' Cargo.lock)
+          test -n "$rev"
+          git init /tmp/siox-lsp-compiler
+          git -C /tmp/siox-lsp-compiler fetch --depth=1 https://github.com/Siox-lang/sioxc.git "$rev"
+          git -C /tmp/siox-lsp-compiler checkout --detach FETCH_HEAD
+      - run: cargo build --locked
+      - run: bun install --frozen-lockfile
+        working-directory: editors/vscode
+      - name: Unit, grammar and editor tests
+        run: xvfb-run -a bun run test
+        working-directory: editors/vscode
+      - run: bun run package
+        working-directory: editors/vscode
