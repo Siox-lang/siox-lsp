@@ -1,0 +1,7 @@
+module wide;
+
+#[cfg(feature = "wide")]
+const WIDTH: integer = 16;
+
+entity Wide { y: integer out }
+impl Wide { y = WIDTH; }

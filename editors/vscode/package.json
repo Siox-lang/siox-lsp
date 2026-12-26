@@ -125,7 +125,7 @@
         "siox.packages": {
           "type": "array",
           "default": [],
-          "scope": "resource",
+          "scope": "window",
           "markdownDescription": "Compiled libraries of each package, for a project that Wafer did not build. In a Wafer project leave this empty: the server reads `target/siox-packages.json`, which `wafer check`, `build` and `test` write. A package here comes before that file; for a document the innermost `directory` counts. `${workspaceFolder}` and a leading `~/` are replaced, and every path must then be absolute.",
           "items": {
             "type": "object",

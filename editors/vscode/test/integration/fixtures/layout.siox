@@ -1,0 +1,3 @@
+module layout;
+entity   Layout{a:integer in,y:integer out}
+impl Layout{y=a;}

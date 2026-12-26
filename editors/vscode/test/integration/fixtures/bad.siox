@@ -1,0 +1,14 @@
+module bad;
+
+use std::logic::Bit;
+use std::bits::unsigned;
+
+entity Bad {
+    a: Bit in,
+    y: unsigned<8> out
+}
+impl Bad {
+    let unused: unsigned<4> = 0;
+    y = a;
+    z = 1;
+}
